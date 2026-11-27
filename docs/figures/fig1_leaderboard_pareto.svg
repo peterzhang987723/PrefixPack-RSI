@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="540" viewBox="0 0 1240 540">
+<defs><style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+</style></defs>
+<rect width="1240" height="540" fill="#0F172A" rx="12"/>
+<text x="32" y="38" fill="#F8FAFC" font-size="20" font-weight="700">PrefixPack-RSI: Held-Out GPU Speedup &amp; Speed-Latency Pareto Frontier (24 Locked RL Workloads)</text>
+<text x="32" y="60" fill="#94A3B8" font-size="13">Same-process 1-warmup + 3-repeat median CPU audit | Exact prefix-trie verification | Zero held-out leakage</text>
+<rect x="32" y="82" width="620" height="430" fill="#1E293B" rx="10" stroke="#334155"/>
+<text x="50" y="110" fill="#F8FAFC" font-size="15" font-weight="600">Held-Out Geometric GPU Speedup vs AReaL (Higher = Faster)</text>
+<line x1="250.0" y1="130" x2="250.0" y2="474" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="250.0" y="494" fill="#94A3B8" font-size="11" text-anchor="middle">0.0x</text>
+<line x1="310.5" y1="130" x2="310.5" y2="474" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="310.5" y="494" fill="#94A3B8" font-size="11" text-anchor="middle">0.5x</text>
+<line x1="371.0" y1="130" x2="371.0" y2="474" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="371.0" y="494" fill="#94A3B8" font-size="11" text-anchor="middle">1.0x</text>
+<line x1="431.5" y1="130" x2="431.5" y2="474" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="431.5" y="494" fill="#94A3B8" font-size="11" text-anchor="middle">1.5x</text>
+<line x1="492.0" y1="130" x2="492.0" y2="474" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="492.0" y="494" fill="#94A3B8" font-size="11" text-anchor="middle">2.0x</text>
+<text x="240" y="166" fill="#F8FAFC" font-size="12" font-weight="500" text-anchor="end">verl Official (Karmarkar-Karp)</text>
+<rect x="250" y="151" width="107.1" height="22" fill="#F43F5E" rx="4" opacity="0.92"/>
+<text x="365.1" y="166" fill="#F8FAFC" font-size="11.5" font-weight="500">0.8855x (vs verl 1.00x)</text>
+<text x="240" y="212" fill="#F8FAFC" font-size="12" font-weight="500" text-anchor="end">AReaL Official (Greedy Trie)</text>
+<rect x="250" y="197" width="121.0" height="22" fill="#64748B" rx="4" opacity="0.92"/>
+<text x="379.0" y="212" fill="#F8FAFC" font-size="11.5" font-weight="500">1.0000x (vs verl 1.13x)</text>
+<text x="240" y="258" fill="#F8FAFC" font-size="12" font-weight="500" text-anchor="end">Human (Lex+FFD+LPT)</text>
+<rect x="250" y="243" width="191.7" height="22" fill="#60A5FA" rx="4" opacity="0.92"/>
+<text x="449.7" y="258" fill="#F8FAFC" font-size="11.5" font-weight="500">1.5844x (vs verl 1.79x)</text>
+<text x="240" y="304" fill="#F8FAFC" font-size="12" font-weight="500" text-anchor="end">Human (Subtree+BestFit+LPT)</text>
+<rect x="250" y="289" width="197.1" height="22" fill="#A78BFA" rx="4" opacity="0.92"/>
+<text x="455.1" y="304" fill="#F8FAFC" font-size="11.5" font-weight="500">1.6292x (vs verl 1.84x)</text>
+<text x="240" y="350" fill="#F8FAFC" font-size="12" font-weight="500" text-anchor="end">Zero-Shot Gemini Pro (Best/3)</text>
+<rect x="250" y="335" width="222.9" height="22" fill="#F59E0B" rx="4" opacity="0.92"/>
+<text x="480.9" y="350" fill="#F8FAFC" font-size="11.5" font-weight="500">1.8425x (vs verl 2.08x)</text>
+<text x="240" y="396" fill="#F8FAFC" font-size="12" font-weight="500" text-anchor="end">PrefixPack-RSI R1 (#65, Gen 1)</text>
+<rect x="250" y="381" width="222.8" height="22" fill="#38BDF8" rx="4" opacity="0.92"/>
+<text x="480.8" y="396" fill="#F8FAFC" font-size="11.5" font-weight="500">1.8414x (vs verl 2.08x)</text>
+<text x="240" y="442" fill="#F8FAFC" font-size="12" font-weight="700" text-anchor="end">PrefixPack-RSI Stage-2 (bff870e3)</text>
+<rect x="250" y="427" width="223.3" height="22" fill="#10B981" rx="4" opacity="0.92"/>
+<text x="481.3" y="442" fill="#F8FAFC" font-size="11.5" font-weight="700">1.8462x (vs verl 2.08x)</text>
+<rect x="674" y="82" width="534" height="430" fill="#1E293B" rx="10" stroke="#334155"/>
+<text x="692" y="110" fill="#F8FAFC" font-size="15" font-weight="600">GPU Speedup vs CPU Scheduler Latency Pareto</text>
+<rect x="732" y="136" width="296.0" height="68.5" fill="#10B981" opacity="0.08"/>
+<line x1="1028.0" y1="136" x2="1028.0" y2="458" stroke="#10B981" stroke-dasharray="4,4" opacity="0.6"/>
+<text x="740" y="152" fill="#10B981" font-size="11" font-weight="600">Target Zone (&lt; 15ms CPU)</text>
+<line x1="779.0" y1="136" x2="779.0" y2="458" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="779.0" y="476" fill="#94A3B8" font-size="11" text-anchor="middle">1ms</text>
+<line x1="842.7" y1="136" x2="842.7" y2="458" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="842.7" y="476" fill="#94A3B8" font-size="11" text-anchor="middle">2ms</text>
+<line x1="927.0" y1="136" x2="927.0" y2="458" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="927.0" y="476" fill="#94A3B8" font-size="11" text-anchor="middle">5ms</text>
+<line x1="990.8" y1="136" x2="990.8" y2="458" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="990.8" y="476" fill="#94A3B8" font-size="11" text-anchor="middle">10ms</text>
+<line x1="1054.5" y1="136" x2="1054.5" y2="458" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="1054.5" y="476" fill="#94A3B8" font-size="11" text-anchor="middle">20ms</text>
+<line x1="1138.8" y1="136" x2="1138.8" y2="458" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="1138.8" y="476" fill="#94A3B8" font-size="11" text-anchor="middle">50ms</text>
+<line x1="732" y1="445.3" x2="1182" y2="445.3" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="724" y="449.3" fill="#94A3B8" font-size="11" text-anchor="end">0.8x</text>
+<line x1="732" y1="394.6" x2="1182" y2="394.6" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="724" y="398.6" fill="#94A3B8" font-size="11" text-anchor="end">1.0x</text>
+<line x1="732" y1="343.9" x2="1182" y2="343.9" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="724" y="347.9" fill="#94A3B8" font-size="11" text-anchor="end">1.2x</text>
+<line x1="732" y1="293.2" x2="1182" y2="293.2" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="724" y="297.2" fill="#94A3B8" font-size="11" text-anchor="end">1.4x</text>
+<line x1="732" y1="242.5" x2="1182" y2="242.5" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="724" y="246.5" fill="#94A3B8" font-size="11" text-anchor="end">1.6x</text>
+<line x1="732" y1="191.8" x2="1182" y2="191.8" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="724" y="195.8" fill="#94A3B8" font-size="11" text-anchor="end">1.8x</text>
+<text x="957.0" y="496" fill="#94A3B8" font-size="12" text-anchor="middle">Median CPU Packing Time (ms, log scale) - Left is Faster</text>
+<line x1="870.8" y1="423.6" x2="911.0" y2="421.0" stroke="#F43F5E" stroke-width="1.1" opacity="0.75"/>
+<circle cx="870.8" cy="423.6" r="5.5" fill="#F43F5E" stroke="#0F172A" stroke-width="1.5"/>
+<text x="915.0" y="425.0" fill="#F8FAFC" font-size="11" font-weight="500" text-anchor="start">verl (2.71ms, 0.89x)</text>
+<line x1="1138.1" y1="394.6" x2="1131.1" y2="360.2" stroke="#64748B" stroke-width="1.1" opacity="0.75"/>
+<circle cx="1138.1" cy="394.6" r="5.5" fill="#64748B" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1127.1" y="364.2" fill="#F8FAFC" font-size="11" font-weight="500" text-anchor="end">AReaL (49.65ms, 1.00x)</text>
+<line x1="769.1" y1="246.5" x2="822.2" y2="263.8" stroke="#60A5FA" stroke-width="1.1" opacity="0.75"/>
+<circle cx="769.1" cy="246.5" r="5.5" fill="#60A5FA" stroke="#0F172A" stroke-width="1.5"/>
+<text x="826.2" y="267.8" fill="#F8FAFC" font-size="11" font-weight="500" text-anchor="start">Human Lex (0.90ms, 1.58x)</text>
+<line x1="900.7" y1="235.1" x2="975.8" y2="241.0" stroke="#A78BFA" stroke-width="1.1" opacity="0.75"/>
+<circle cx="900.7" cy="235.1" r="5.5" fill="#A78BFA" stroke="#0F172A" stroke-width="1.5"/>
+<text x="979.8" y="245.0" fill="#F8FAFC" font-size="11" font-weight="500" text-anchor="start">Human Subtree (3.76ms, 1.63x)</text>
+<line x1="944.2" y1="181.0" x2="1036.8" y2="175.1" stroke="#F59E0B" stroke-width="1.1" opacity="0.75"/>
+<circle cx="944.2" cy="181.0" r="5.5" fill="#F59E0B" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1040.8" y="179.1" fill="#F8FAFC" font-size="11" font-weight="500" text-anchor="start">Zero-Shot Pro (6.03ms, 1.84x)</text>
+<line x1="938.3" y1="181.3" x2="1036.8" y2="203.0" stroke="#38BDF8" stroke-width="1.1" opacity="0.75"/>
+<circle cx="938.3" cy="181.3" r="5.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1040.8" y="207.0" fill="#F8FAFC" font-size="11" font-weight="500" text-anchor="start">RSI R1 #65 (5.65ms, 1.84x)</text>
+<line x1="950.7" y1="180.1" x2="1036.8" y2="147.2" stroke="#10B981" stroke-width="1.1" opacity="0.75"/>
+<circle cx="950.7" cy="180.1" r="7.5" fill="#10B981" stroke="#0F172A" stroke-width="1.5"/>
+<text x="1040.8" y="151.2" fill="#F8FAFC" font-size="11" font-weight="700" text-anchor="start">Stage-2 bff870e3 (6.47ms, 1.85x)</text>
+</svg>

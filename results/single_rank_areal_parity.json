@@ -1,0 +1,14 @@
+{
+  "heldout_batches": 24,
+  "areal_single_rank": {
+    "mean_tree_token_ratio": 0.7826,
+    "mean_num_trees": 44.42,
+    "median_cpu_ms_mean": 44.26
+  },
+  "prefixpack_single_rank": {
+    "mean_tree_token_ratio": 0.4855,
+    "mean_num_trees": 31.75,
+    "median_cpu_ms_mean": 3.87,
+    "geom_single_rank_ctree_speedup": 1.711
+  }
+}

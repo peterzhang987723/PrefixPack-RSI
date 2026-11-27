@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.DS_Store
+upstream/AReaL/
+upstream/verl/
+results/raw_queue_archive/
+results/stage2_rsi/evolution_trace_log.jsonl

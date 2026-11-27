@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一页纸说人话：我们到底做成了什么、值多少钱？</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --sec: #283548;
+      --border: #334155;
+      --fg: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #f43f5e;
+      --blue: #60a5fa;
+      --violet: #a78bfa;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --sec: #f1f5f9;
+        --border: #cbd5e1;
+        --fg: #0f172a;
+        --muted: #475569;
+        --primary: #0284c7;
+        --primary-fg: #ffffff;
+        --ok: #059669;
+        --warn: #d97706;
+        --bad: #e11d48;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px; line-height: 1.6;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .box { background: var(--sec); border: 1px solid var(--border); border-radius: 10px; padding: 13px; }
+    h1 { font-size: 20px; margin: 6px 0; }
+    h2 { font-size: 16px; margin: 0 0 6px 0; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--sec); margin-right: 6px; margin-bottom: 6px; }
+    .pill-main { background: var(--primary); color: var(--primary-fg); }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; margin-top: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .num { font-size: 18px; font-weight: 700; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: transparent; color: var(--muted);
+      border-radius: 8px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; font-family: inherit;
+    }
+    button.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .hidden { display: none; }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .lane { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+    .lane-name { width: 54px; font-size: 12px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .track { flex: 1; display: flex; gap: 6px; align-items: center; }
+    .seg { height: 28px; border-radius: 6px; padding: 0 10px; font-size: 12px; font-weight: 600; color: #fff; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wait { height: 28px; border-radius: 6px; border: 1px dashed var(--warn); color: var(--warn); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .b-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 12.5px; }
+    .b-lbl { width: 225px; flex-shrink: 0; }
+    .b-bg { flex: 1; height: 22px; background: var(--sec); border-radius: 6px; overflow: hidden; }
+    .b-fill { height: 100%; border-radius: 6px; transition: width 0.25s ease; }
+    .b-val { width: 175px; text-align: right; font-family: monospace; flex-shrink: 0; }
+    input[type=range] { width: 100%; accent-color: var(--primary); }
+    .path { background: var(--sec); padding: 6px 10px; border-radius: 6px; font-family: monospace; font-size: 12px; margin-top: 6px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div>
+        <span class="pill pill-main">大白话完整版 · 一页看懂</span>
+        <span class="pill">零外部 API 花费（白嫖免费谷歌算力）</span>
+        <span class="pill">62 次全部验证零出错</span>
+      </div>
+      <h1>我们让 AI 自己进化出一套“大模型省卡调度器”：到底做了什么、值多少钱？</h1>
+      <div class="muted">
+        不拽英文黑话：用「4 个厨师出菜」讲清楚现在字节、蚂蚁的开源大模型训练软件卡在哪，以及我们刚沉淀给你的真实个人筹码。
+      </div>
+      <div class="grid-4">
+        <div class="box">
+          <div class="muted">少算重复废话（实锤）</div>
+          <div class="num" style="color:var(--ok)">少算 38.0%</div>
+          <div class="muted">把同开头答案合并，实测少算近四成</div>
+        </div>
+        <div class="box">
+          <div class="muted">电脑派活速度（实锤）</div>
+          <div class="num" style="color:var(--primary)">快了 11.4 倍</div>
+          <div class="muted">单卡派一次活从 44 毫秒压到 3.87 毫秒</div>
+        </div>
+        <div class="box">
+          <div class="muted">多卡一起干完不干等</div>
+          <div class="num">98.9% 均衡</div>
+          <div class="muted">4张卡直接满分 100%，16张卡也稳在 97.6%</div>
+        </div>
+        <div class="box">
+          <div class="muted">折算总显卡费（公式估）</div>
+          <div class="num" style="color:var(--primary)">快 1.85× ~ 2.09×</div>
+          <div class="muted">分别比蚂蚁、字节旧方案理论上省一半卡钱</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card tabs">
+      <button type="button" data-tab="pain" class="tab-btn active">1. 30秒看懂：旧软件傻在哪、我们咋治的</button>
+      <button type="button" data-tab="roi" class="tab-btn">2. 算笔真钱账（实锤 vs 理论估算说清楚）</button>
+      <button type="button" data-tab="evo" class="tab-btn">3. 打擂榜：AI 怎么进化赢过“直接问最强AI”</button>
+      <button type="button" data-tab="you" class="tab-btn">4. 对你个人到底有啥用？（4件套）</button>
+    </div>
+
+    <div id="tab-pain" class="tab-panel">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <div>
+            <h2>把 4 张显卡想成「4 个同时炒菜的厨师」</h2>
+            <div class="muted">训练会思考的大模型，要对着同一道题生成几百个答案，前半截全一样。点按钮看三种派活差距：</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" data-sim="byte" class="sim-btn">旧办法① 字节开源软件</button>
+            <button type="button" data-sim="ant" class="sim-btn">旧办法② 蚂蚁开源软件</button>
+            <button type="button" data-sim="ours" class="sim-btn active">AI 进化出的新办法</button>
+          </div>
+        </div>
+        <div class="box">
+          <div class="row" style="border-bottom:1px solid var(--border);padding-bottom:8px;margin-bottom:8px;">
+            <div>
+              <div id="sim-title" style="font-weight:700;"></div>
+              <div id="sim-desc" class="muted"></div>
+            </div>
+            <div id="sim-verdict" style="font-weight:700;font-size:12.5px;"></div>
+          </div>
+          <div id="sim-lanes"></div>
+          <div class="muted" style="margin-top:8px;">图例：绿色＝合并同类项后的省钱干活 ｜ 红色＝拆散重算的冤枉钱 ｜ 虚线＝干等最慢显卡</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-roi" class="tab-panel hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <h2>拖动卡数与天数，直接看对训练团队值多少钱</h2>
+        <div class="grid-4">
+          <div class="box">
+            <div class="row"><span class="muted">对比对象</span><strong id="roi-base-lbl">蚂蚁方案</strong></div>
+            <div style="display:flex;gap:6px;margin-top:6px;">
+              <button type="button" data-base="areal" class="base-btn active" style="flex:1;">蚂蚁方案 (1.85×)</button>
+              <button type="button" data-base="verl" class="base-btn" style="flex:1;">字节方案 (2.09×)</button>
+            </div>
+          </div>
+          <div class="box">
+            <div class="row"><span class="muted">租用显卡数</span><strong id="roi-gpus-val">64 张</strong></div>
+            <input id="roi-gpus" type="range" min="8" max="512" step="8" value="64" />
+          </div>
+          <div class="box">
+            <div class="row"><span class="muted">训练天数</span><strong id="roi-days-val">14 天</strong></div>
+            <input id="roi-days" type="range" min="1" max="30" step="1" value="14" />
+          </div>
+          <div class="box">
+            <div class="row"><span class="muted">每张卡每小时租金</span><strong id="roi-price-val">$2.5 / h</strong></div>
+            <input id="roi-price" type="range" min="1.5" max="5.0" step="0.5" value="2.5" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <div style="font-weight:700;color:var(--ok);margin-bottom:6px;">100% 实锤测出来的收益（零假设、不吹牛）</div>
+            <ul style="margin:0 0 0 18px;padding:0;font-size:13px;">
+              <li>只改蚂蚁软件里一段 40 行的派活函数，<strong>实打实少算 38.0% 重复内容</strong>；</li>
+              <li>每轮分出的小批次少 <strong>28.5%</strong>，减少无效填空浪费；</li>
+              <li>电脑 CPU 排班从 44.26 毫秒压到 3.87 毫秒，<strong>提速 11.44 倍</strong>。</li>
+            </ul>
+          </div>
+          <div class="box">
+            <div style="font-weight:700;color:var(--primary);margin-bottom:6px;">按算力公式折算：理论上可省的真金白银</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;">
+              <div><div class="muted">原本总卡钱</div><strong id="roi-old">$53,760</strong></div>
+              <div><div class="muted">估算省下卡时</div><strong id="roi-hrs" style="color:var(--ok)">9,854 卡时</strong></div>
+              <div><div class="muted">估算少花钱</div><strong id="roi-save" style="color:var(--ok)">$24,635</strong></div>
+            </div>
+            <div class="muted"><strong>大实话边界：</strong>这笔显卡钱是按注意力耗时代价公式算出来的，还没真租 16 张 H100 上去掐秒表；对外讲时实锤成果与理论估算分开讲，最稳、最有说服力。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-evo" class="tab-panel hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <div>
+            <h2>7 个方案考场盲测对比（绝不拿考题作弊调参）</h2>
+            <div class="muted">重点看倒数第三行和最后一行：单代碰运气没赢过最强 AI，修掉代码截断坑跑多代进化后直接反超。</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" data-m="vs_areal" class="m-metric active">比蚂蚁快多少倍</button>
+            <button type="button" data-m="vs_verl" class="m-metric">比字节快多少倍</button>
+            <button type="button" data-m="bal" class="m-metric">多卡均衡度</button>
+            <button type="button" data-m="cpu" class="m-metric">派活耗时(越短越好)</button>
+          </div>
+        </div>
+        <div id="bench-box"></div>
+        <div class="box">
+          <div style="font-weight:700;margin-bottom:4px;">我们顺手帮开源社区抓出的 2 个真实大坑（这也是真本事）：</div>
+          <div class="muted">
+            ① 原进化框架规定“生成代码超 1 万字就直接扔掉”，导致第一轮 80 个高水平算法有 79 个被静默砍死，捞出来并放宽到 10 万字后才跑出多代反超；<br />
+            ② Python 里 <code>True</code> 会被当成数字 <code>1</code> 混进进化评分里，已帮上游开源仓库修完并写了 10 个测试，随时可以提 PR。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-you" class="tab-panel hidden">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <div>
+            <h2>对你个人最实在的好处：手里直接多出 4 张硬通货</h2>
+            <div class="muted">你要的不是自嗨小玩具，而是能对外涨粉、能写进简历、能让同行服气的真家伙：</div>
+          </div>
+          <strong id="ship-cnt">已发 0 / 4 件</strong>
+        </div>
+        <div class="grid-2">
+          <label class="box" style="cursor:pointer;">
+            <div class="row"><strong>① 给明星进化项目修真 Bug（提 PR 拿履历）</strong><input type="checkbox" class="sc" /></div>
+            <div class="muted">去 GitHub Fork <code>codelion/openevolve</code> 后直接 push，拿到实打实的开源贡献者记录。</div>
+            <div class="path">reward_hacking_coevolution_exp/results/OPENEVOLVE_PR_DRAFT.md</div>
+          </label>
+          <label class="box" style="cursor:pointer;">
+            <div class="row"><strong>② 独立开源代表作仓库 `PrefixPack-RSI`</strong><input type="checkbox" class="sc" /></div>
+            <div class="muted">英文主页 + 3 张高清矢量图 + 62 个自动化验证测试，别人一点进来就能复现。</div>
+            <div class="path">prefix_pack_rsi/README.md</div>
+          </label>
+          <label class="box" style="cursor:pointer;">
+            <div class="row"><strong>③ 给蚂蚁 `AReaL` 交省 38% 计算量的提速方案</strong><input type="checkbox" class="sc" /></div>
+            <div class="muted">精准对照对方代码行号，拿着实测少算 38% + 快 11 倍去找核心作者对话，极易引爆关注。</div>
+            <div class="path">prefix_pack_rsi/areal_pr_module/AREAL_PR_DRAFT.md</div>
+          </label>
+          <label class="box" style="cursor:pointer;">
+            <div class="row"><strong>④ 发知乎 / 公众号 / 推特的成套爆款图文</strong><input type="checkbox" class="sc" /></div>
+            <div class="muted">中文深度文 + 英文技术论文 + X 6连发短帖 + 发布先后顺序总表。</div>
+            <div class="path">rsi-research/PUBLISHING_PLAYBOOK.md</div>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.tab-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const t = b.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('hidden', p.id !== 'tab-' + t));
+      });
+    });
+
+    const sims = {
+      byte: {
+        title: '旧办法① 字节开源软件（只管每张卡行数差不多）',
+        desc: '把同一道题的不同回答拆散塞进 4 张卡，结果每张卡都在从头重复算同一段开头废话！',
+        verdict: '浪费最多：比冠军慢 2.09 倍', vcol: 'var(--bad)',
+        lanes: [
+          { n: '显卡 1', w: 88, c: 'var(--bad)', t: '大量重复算相同开头', wait: 6, note: '工作88% · 等6%' },
+          { n: '显卡 2', w: 89, c: 'var(--bad)', t: '大量重复算相同开头', wait: 5, note: '工作89% · 等5%' },
+          { n: '显卡 3', w: 94, c: 'var(--bad)', t: '大量重复算相同开头', wait: 0, note: '工作94% · 最慢' },
+          { n: '显卡 4', w: 88, c: 'var(--bad)', t: '大量重复算相同开头', wait: 6, note: '工作88% · 等6%' }
+        ]
+      },
+      ant: {
+        title: '旧办法② 蚂蚁开源软件（先到先塞，轮流分卡）',
+        desc: '合并了一点点开头，但经常分出肥瘦不均的活；排班还要花 49 毫秒，快卡一直在干等最慢那张卡。',
+        verdict: '排班慢 + 忙闲不均（木桶效应）', vcol: 'var(--warn)',
+        lanes: [
+          { n: '显卡 1', w: 90, c: 'var(--warn)', t: '分到大活（全群等它）', wait: 0, note: '工作90% · 最慢' },
+          { n: '显卡 2', w: 62, c: 'var(--warn)', t: '中等活', wait: 28, note: '工作62% · 等28%' },
+          { n: '显卡 3', w: 61, c: 'var(--warn)', t: '小活', wait: 29, note: '工作61% · 等29%' },
+          { n: '显卡 4', w: 72, c: 'var(--warn)', t: '中等活', wait: 18, note: '工作72% · 等18%' }
+        ]
+      },
+      ours: {
+        title: 'AI 自己进化的新办法（合并同类项 + 哪里偏重劈哪里）',
+        desc: '先把同开头内容合进一棵极简前缀树（狠砍一半计算量），哪张卡偏重再按最佳位置劈开调平，四卡同时收工！',
+        verdict: '少算 38% 内容 · 排班快 11 倍 · 均衡度 98.9%', vcol: 'var(--ok)',
+        lanes: [
+          { n: '显卡 1', w: 49, c: 'var(--ok)', t: '深度合并省一半活', wait: 1, note: '工作49% · 齐工' },
+          { n: '显卡 2', w: 49, c: 'var(--ok)', t: '深度合并省一半活', wait: 1, note: '工作49% · 齐工' },
+          { n: '显卡 3', w: 50, c: 'var(--ok)', t: '深度合并（最稳）', wait: 0, note: '工作50% · 齐工' },
+          { n: '显卡 4', w: 49, c: 'var(--ok)', t: '顺手劈开调平收工', wait: 1, note: '工作49% · 齐工' }
+        ]
+      }
+    };
+    function drawSim(k) {
+      const s = sims[k];
+      document.getElementById('sim-title').textContent = s.title;
+      document.getElementById('sim-desc').textContent = s.desc;
+      const v = document.getElementById('sim-verdict');
+      v.textContent = s.verdict; v.style.color = s.vcol;
+      document.getElementById('sim-lanes').innerHTML = s.lanes.map((l) => {
+        const waitTxt = l.wait >= 14 ? `等${l.wait}%` : '';
+        const w = l.wait > 0 ? `<div class="wait" style="width:${l.wait}%;overflow:hidden;white-space:nowrap;">${waitTxt}</div>` : '';
+        return `<div class="lane"><div class="lane-name">${l.n}</div><div class="track" style="background:var(--sec);border-radius:6px;overflow:hidden;gap:2px;"><div class="seg" style="width:${l.w}%;background:${l.c}">${l.t}</div>${w}</div><div style="width:120px;text-align:right;font-family:monospace;font-size:12px;color:var(--muted);flex-shrink:0;">${l.note}</div></div>`;
+      }).join('');
+    }
+    document.querySelectorAll('.sim-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.sim-btn').forEach((x) => x.classList.toggle('active', x === b));
+        drawSim(b.getAttribute('data-sim'));
+      });
+    });
+    drawSim('ours');
+
+    let rBase = 'areal';
+    const spMap = { areal: 1.8462, verl: 2.0850 };
+    function calcRoi() {
+      const g = Number(document.getElementById('roi-gpus').value);
+      const d = Number(document.getElementById('roi-days').value);
+      const p = Number(document.getElementById('roi-price').value);
+      document.getElementById('roi-gpus-val').textContent = g + ' 张';
+      document.getElementById('roi-days-val').textContent = d + ' 天';
+      document.getElementById('roi-price-val').textContent = '$' + p.toFixed(1) + ' / h';
+      document.getElementById('roi-base-lbl').textContent = rBase === 'areal' ? '蚂蚁方案' : '字节方案';
+      const hrs = g * d * 24;
+      const old = hrs * p;
+      const ratio = 1 - 1 / spMap[rBase];
+      document.getElementById('roi-old').textContent = '$' + old.toLocaleString();
+      document.getElementById('roi-hrs').textContent = Math.round(hrs * ratio).toLocaleString() + ' 卡时';
+      document.getElementById('roi-save').textContent = '$' + Math.round(old * ratio).toLocaleString();
+    }
+    document.querySelectorAll('.base-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        rBase = b.getAttribute('data-base');
+        document.querySelectorAll('.base-btn').forEach((x) => x.classList.toggle('active', x === b));
+        calcRoi();
+      });
+    });
+    ['roi-gpus', 'roi-days', 'roi-price'].forEach((id) => document.getElementById(id).addEventListener('input', calcRoi));
+    calcRoi();
+
+    const rows = [
+      { n: '字节官方 (verl)', vs_areal: 0.8855, vs_verl: 1.0000, bal: 0.9438, cpu: 2.71, c: 'var(--bad)' },
+      { n: '蚂蚁官方 (AReaL)', vs_areal: 1.0000, vs_verl: 1.1293, bal: 0.9071, cpu: 49.65, c: 'var(--muted)' },
+      { n: '人类手写算法 ①', vs_areal: 1.5844, vs_verl: 1.7892, bal: 0.8996, cpu: 0.90, c: 'var(--blue)' },
+      { n: '人类最强手写算法 ②', vs_areal: 1.6292, vs_verl: 1.8399, bal: 0.8961, cpu: 3.76, c: 'var(--violet)' },
+      { n: '直接问最强 Gemini Pro (3次最佳)', vs_areal: 1.8425, vs_verl: 2.0807, bal: 0.9876, cpu: 6.03, c: 'var(--warn)' },
+      { n: '第1轮单代AI抽样 (#65)', vs_areal: 1.8414, vs_verl: 2.0795, bal: 0.9869, cpu: 5.65, c: 'var(--primary)' },
+      { n: '多代AI自我进化冠军 (bff870e3)', vs_areal: 1.8462, vs_verl: 2.0850, bal: 0.9892, cpu: 6.47, c: 'var(--ok)' }
+    ];
+    function drawBench(m) {
+      const mx = { vs_areal: 2.0, vs_verl: 2.25, bal: 1.0, cpu: 55.0 }[m];
+      document.getElementById('bench-box').innerHTML = rows.map((r) => {
+        const pct = Math.max(4, Math.min(100, (r[m] / mx) * 100));
+        const txt = m === 'cpu' ? r[m].toFixed(2) + ' ms' : (m === 'bal' ? (r[m] * 100).toFixed(2) + '%' : r[m].toFixed(4) + '×');
+        const win = r.n.includes('冠军');
+        return `<div class="b-row"><div class="b-lbl" style="${win ? 'font-weight:700;color:var(--ok)' : ''}">${r.n}</div><div class="b-bg"><div class="b-fill" style="width:${pct.toFixed(1)}%;background:${r.c}"></div></div><div class="b-val" style="${win ? 'font-weight:700;color:var(--ok)' : ''}">${txt}</div></div>`;
+      }).join('');
+    }
+    document.querySelectorAll('.m-metric').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.m-metric').forEach((x) => x.classList.toggle('active', x === b));
+        drawBench(b.getAttribute('data-m'));
+      });
+    });
+    drawBench('vs_areal');
+
+    const scs = document.querySelectorAll('.sc');
+    scs.forEach((c) => c.addEventListener('change', () => {
+      const n = Array.from(scs).filter((x) => x.checked).length;
+      document.getElementById('ship-cnt').textContent = `已发 ${n} / ${scs.length} 件`;
+    }));
+  </script>
+</body>
+</html>

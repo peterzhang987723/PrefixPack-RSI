@@ -1,0 +1,12 @@
+{
+  "AReaL": {
+    "repo": "https://github.com/areal-project/AReaL",
+    "commit": "d0e216f7a8bc3f794de45ea290325843443cae7e",
+    "file": "areal/models/tree_attn/tree.py"
+  },
+  "verl": {
+    "repo": "https://github.com/verl-project/verl",
+    "commit": "8612d0292c38dbe7b104a8c783594f5c57119fa7",
+    "file": "verl/utils/seqlen_balancing.py"
+  }
+}

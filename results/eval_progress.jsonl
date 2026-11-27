@@ -1,0 +1,5 @@
+{"ts": 1795743570.386837, "valid": true, "combined_score": 0.983434, "gpu_speedup_vs_areal": 1.0, "min_gpu_speedup_vs_areal": 1.0, "mean_unique_token_ratio": 0.754685, "mean_rank_balance": 0.925711, "mean_cpu_ms": 27.543}
+{"ts": 1795743570.411155, "valid": true, "combined_score": 0.766094, "gpu_speedup_vs_areal": 0.832375, "min_gpu_speedup_vs_areal": 0.611439, "mean_unique_token_ratio": 0.955457, "mean_rank_balance": 0.953972, "mean_cpu_ms": 1.425}
+{"ts": 1795743570.4284768, "valid": true, "combined_score": 1.351443, "gpu_speedup_vs_areal": 1.434371, "min_gpu_speedup_vs_areal": 1.157946, "mean_unique_token_ratio": 0.540341, "mean_rank_balance": 0.939722, "mean_cpu_ms": 0.59}
+{"ts": 1795743570.457515, "valid": true, "combined_score": 1.365747, "gpu_speedup_vs_areal": 1.454804, "min_gpu_speedup_vs_areal": 1.157946, "mean_unique_token_ratio": 0.529481, "mean_rank_balance": 0.934055, "mean_cpu_ms": 1.931}
+{"ts": 1795756153.3997922, "valid": true, "combined_score": 1.45134, "gpu_speedup_vs_areal": 1.562486, "min_gpu_speedup_vs_areal": 1.191998, "mean_unique_token_ratio": 0.542018, "mean_rank_balance": 0.998582, "mean_cpu_ms": 0.816}
