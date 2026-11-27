@@ -34,7 +34,7 @@ $$T_{\text{GPU}} = \max_{r \in \{0,\dots,R-1\}} \sum_{t:\, r_t = r} C_{\text{tre
 
 ## 三、全量实测成绩单（同进程 1 次预热 + 3 次计时取中位数）
 
-完整数据见 [FINAL_BENCHMARK_REPORT.md](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/results/FINAL_BENCHMARK_REPORT.md)：
+完整数据见 [FINAL_BENCHMARK_REPORT.md](../results/FINAL_BENCHMARK_REPORT.md)：
 
 ### 1. 主榜（10 组 Train + 24 组 Held-Out）
 | 方法 | Train Score | Held-Out Score | **Held-Out 加速 (vs AReaL)** | **Held-Out 加速 (vs verl)** | 最差组加速 | Unique Token Ratio | Rank Balance | CPU 中位耗时 |
@@ -63,7 +63,7 @@ $$T_{\text{GPU}} = \max_{r \in \{0,\dots,R-1\}} \sum_{t:\, r_t = r} C_{\text{tre
 ![OpenEvolve 10k 截断悬崖与 Stage-2 多代进化轨迹](figures/fig3_max_length_cliff_and_evolution.svg)
 
 ### 3. 单卡无侵入替换实测（`num_ranks=1` 直接替换 AReaL `_greedy_build_tries`）
-即便先不做多卡联合调度，**仅在 `AReaL` `tree.py` 里单卡 1:1 替换贪心 First-Fit**（[single_rank_areal_parity.json](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/results/single_rank_areal_parity.json)）：
+即便先不做多卡联合调度，**仅在 `AReaL` `tree.py` 里单卡 1:1 替换贪心 First-Fit**（[single_rank_areal_parity.json](../results/single_rank_areal_parity.json)）：
 - AReaL 原生记录的 `tree_token_ratio`：从 **`0.7826` 砍到 `0.4855`（`-38.0%`）**；
 - 平均每批打包树数量：从 **`44.42` 降到 `31.75`（`-28.5%`）**，显著减少无效核启动与跨卡 dummy 树对齐；
 - Python CPU 打包延迟：从 **`44.26 ms` 压到 `3.87 ms`（快 `11.44×`）**，单卡 `C_tree` 理论加速 **`1.711×`**。
@@ -72,7 +72,7 @@ $$T_{\text{GPU}} = \max_{r \in \{0,\dots,R-1\}} \sum_{t:\, r_t = r} C_{\text{tre
 
 ## 四、AI 到底进化出了什么“神仙操作”？（`#65 -> e3edde79 -> bff870e3` 血统拆解）
 
-对照 [champion_lineage.json](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/results/stage2_rsi/champion_lineage.json)，整个三代进化链路清清楚楚，不是瞎调参，而是**先推导解析理论阈、再重构多卡组合优化器**：
+对照 [champion_lineage.json](../results/stage2_rsi/champion_lineage.json)，整个三代进化链路清清楚楚，不是瞎调参，而是**先推导解析理论阈、再重构多卡组合优化器**：
 1. **`Gen 0`（`#65` 底座）**：字典序 + 完全重复序列零成本合并 + 倍增二分 LCP + $O(1)$ Sparse-Table RMQ + 多路初始化（自底向上 LCP 栈分治 + 连续前缀 DP）+ 局部合并/切分/单序列迁移 + straggler 劈树。
 2. **`Gen 1`（`e3edde79`, 5 个 diff 块）**：
    - 直接推导出成本函数下每个前缀深度 $d$ 的**理论最优残差负载** $e_{\text{opt}}(d) = \sqrt{\frac{0.08M + d + \frac{0.6}{M}d^2}{0.6/M}}$，直接跳到最优桶数 $b_{\text{start}}$ 开始搜（超过 8 个桶自动切最小堆 WFD）；
@@ -88,14 +88,12 @@ $$T_{\text{GPU}} = \max_{r \in \{0,\dots,R-1\}} \sum_{t:\, r_t = r} C_{\text{tre
 ## 五、直接拿来用 + 一键复现
 
 我们已经把冠军算法封装成零第三方依赖、纯 Python 标准库的即插即用模块，并提供了与 `AReaL` `tree.py` 接口对齐的适配器：
-- 调度模块：[prefix_pack_scheduler.py](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/areal_pr_module/prefix_pack_scheduler.py)（提供 `pack_prefix_trees` 与 `pack_sequences_for_areal_tree_attn`）
-- 回归与契约测试：[test_prefix_pack_scheduler.py](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/areal_pr_module/test_prefix_pack_scheduler.py)
+- 调度模块：[prefix_pack_scheduler.py](../areal_pr_module/prefix_pack_scheduler.py)（提供 `pack_prefix_trees` 与 `pack_sequences_for_areal_tree_attn`）
+- 回归与契约测试：[test_prefix_pack_scheduler.py](../areal_pr_module/test_prefix_pack_scheduler.py)
 
 ```bash
 # 运行全部基准校验 + AReaL PR 模块契约/压测/性能回归测试
-/Users/peter/Documents/智能引擎/rsi-research/openevolve/.venv/bin/pytest -s \
-  rsi-research/prefix_pack_rsi/test_benchmark.py \
-  rsi-research/prefix_pack_rsi/areal_pr_module/test_prefix_pack_scheduler.py
+pytest -s test_benchmark.py areal_pr_module/test_prefix_pack_scheduler.py
 ```
 
 **坦诚边界说明**：本轮验证中“每棵树去重节点数与分卡约束”是 100% 形式化精确校验（`34/34 + 28/28` 全部通过），而单卡 GPU 步耗时采用的是物理建模代价公式 $C_{\text{tree}}(U_t) = U_t + 0.6 U_t^2/M + 0.08 M$；下一步最值得补的一刀，就是把 `prefix_pack_scheduler.py` 直接挂进 8×/16× H100 跑真实 Tree Attention Kernel + NCCL 端到端实测。

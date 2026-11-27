@@ -1,7 +1,7 @@
 # PrefixPack-RSI: Evolving Joint Prefix-Tree Packing and Multi-Rank Schedulers for Distributed LLM Reinforcement Learning
 
 **Author:** Shoufa Zhang (`peterzhang987723`)  
-**Repository Workspace:** `/Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi`  
+**Repository:** https://github.com/peterzhang987723/PrefixPack-RSI  
 **Date:** November 2026
 
 ---
@@ -157,11 +157,8 @@ Inspecting `results/stage2_rsi/champion_lineage.json` reveals concrete algorithm
 
 ```bash
 # 1. Verify pinned benchmarks, Stage-2 PR module, edge cases, and report assertions
-/Users/peter/Documents/智能引擎/rsi-research/openevolve/.venv/bin/pytest -s \
-  rsi-research/prefix_pack_rsi/test_benchmark.py \
-  rsi-research/prefix_pack_rsi/areal_pr_module/test_prefix_pack_scheduler.py
+pytest -s test_benchmark.py areal_pr_module/test_prefix_pack_scheduler.py
 
 # 2. Re-run the full 34-workload + 28-stress apples-to-apples audit
-/Users/peter/Documents/智能引擎/rsi-research/openevolve/.venv/bin/python \
-  rsi-research/prefix_pack_rsi/final_benchmark_audit.py
+python3 final_benchmark_audit.py
 ```

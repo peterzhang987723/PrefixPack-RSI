@@ -68,14 +68,14 @@ Ready-to-submit upstream patch notes for `areal-project/AReaL` live in [`areal_p
 
 ```bash
 # Run full benchmark contract, single-rank AReaL parity, edge/fuzz stress, and leaderboard assertions
-/Users/peter/Documents/智能引擎/rsi-research/openevolve/.venv/bin/pytest -s \
+pytest -s \
   test_benchmark.py areal_pr_module/test_prefix_pack_scheduler.py
 
 # Re-run full 34-workload + 28-stress apples-to-apples comparison
-/Users/peter/Documents/智能引擎/rsi-research/openevolve/.venv/bin/python final_benchmark_audit.py
+python3 final_benchmark_audit.py
 
 # Regenerate SVG figures directly from verified JSON/CSV outputs
-/Users/peter/Documents/智能引擎/rsi-research/openevolve/.venv/bin/python docs/generate_figures.py
+python3 docs/generate_figures.py
 ```
 
 ### Scope & Honest Limitations

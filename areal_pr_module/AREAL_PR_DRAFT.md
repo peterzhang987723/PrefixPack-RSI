@@ -1,8 +1,8 @@
 # Upstream PR / RFC Draft for `areal-project/AReaL`
 
 > **Target Upstream File**: [`areal/models/tree_attn/tree.py`](https://github.com/areal-project/AReaL/blob/d0e216f7a8bc3f794de45ea290325843443cae7e/areal/models/tree_attn/tree.py) (pinned commit `d0e216f7a8bc3f794de45ea290325843443cae7e`)  
-> **Drop-In Module**: [`prefix_pack_scheduler.py`](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/areal_pr_module/prefix_pack_scheduler.py)  
-> **Test Suite**: [`test_prefix_pack_scheduler.py`](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/areal_pr_module/test_prefix_pack_scheduler.py)
+> **Drop-In Module**: [`prefix_pack_scheduler.py`](prefix_pack_scheduler.py)  
+> **Test Suite**: [`test_prefix_pack_scheduler.py`](test_prefix_pack_scheduler.py)
 
 ---
 
@@ -28,7 +28,7 @@ Adds a zero-dependency, pure Python stdlib module (`prefix_pack_scheduler.py`) i
 ### Verified Benchmark Results (Pinned vs `AReaL @ d0e216f7` Across 24 Held-Out Workloads)
 
 #### A. Single-Rank Drop-In (`num_ranks=1`, zero pipeline change to `build_packed_tree_batch`)
-Measured directly via [`single_rank_areal_parity.json`](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/results/single_rank_areal_parity.json):
+Measured directly via [`single_rank_areal_parity.json`](../results/single_rank_areal_parity.json):
 
 | Metric (24 Held-Out Batches) | Official `_greedy_build_tries` (`d0e216f7`) | `pack_sequences_for_areal_tree_attn(num_ranks=1)` | Improvement |
 | :--- | :---: | :---: | :---: |
@@ -38,7 +38,7 @@ Measured directly via [`single_rank_areal_parity.json`](file:///Users/peter/Docu
 | Analytic single-rank `C_tree` speedup | `1.000×` | **`1.711×`** | **`+71.1%`** |
 
 #### B. Multi-Rank DP Scheduling (`R in {4, 8, 16}`, vs `AReaL` & `verl @ 8612d029`)
-Measured via [`FINAL_BENCHMARK_REPORT.md`](file:///Users/peter/Documents/智能引擎/rsi-research/prefix_pack_rsi/results/FINAL_BENCHMARK_REPORT.md):
+Measured via [`FINAL_BENCHMARK_REPORT.md`](../results/FINAL_BENCHMARK_REPORT.md):
 - **Held-Out Geometric Step Makespan Speedup (`C_tree` model)**: **`1.8462×` vs `AReaL`** (**`2.0850×` vs `verl`**)
 - **Mean DP Rank Balance**: **`0.9892`** (vs `0.9071` for `AReaL`; `1.0000` at `R=4`, `0.9756` at unseen `R=16`)
 - **Median CPU Time**: **`6.47 ms`** (vs `49.65 ms` for `AReaL`, `7.67×` faster)
