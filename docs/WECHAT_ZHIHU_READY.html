@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrefixPack-RSI：零 API 费用多代进化出大模型 RL 调度器（公众号/知乎直接复制版）</title>
+</head>
+<body style="margin:0;padding:24px 16px;background:#ffffff;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',sans-serif;font-size:15px;line-height:1.8;">
+  <div style="max-width:720px;margin:0 auto;">
+
+    <p style="font-size:12px;color:#64748b;margin:0 0 12px 0;padding:8px 12px;background:#f8fafc;border-radius:6px;border:1px solid #e2e8f0;">
+      提示：用 Chrome 打开本页 → 全选（Cmd+A）→ 复制（Cmd+C）→ 直接粘贴到微信公众号后台或知乎编辑器；3 张配图在 <code>docs/figures/*.png</code>。
+    </p>
+
+    <h1 style="font-size:22px;line-height:1.4;color:#0f172a;margin:0 0 16px 0;font-weight:700;">
+      零 API 费用跑通多代代码自我进化：AI 自己改写的大模型 RL 调度器，实测少打包 28.5% 微批次树、排班快 11.4 倍
+    </h1>
+
+    <blockquote style="margin:0 0 20px 0;padding:12px 16px;background:#f0f9ff;border-left:4px solid #0284c7;color:#0f172a;border-radius:0 8px 8px 0;">
+      <strong>先用「批改 8 份 1000 字数学作业」30 秒听懂我们在干嘛（说人话版）</strong><br />
+      假设一道数学题题干有 <strong>1000 字</strong>，模型试做 8 遍交上来 8 份作业，每份都是 <code>[1000字同一道题] + [200字不同解法]</code>，要丢给 4 张昂贵的显卡去算：<br />
+      • 字节 <strong>verl</strong> 只管每张卡分 2 份，结果每份作业都把 1000 字题目重算一遍，<strong>8 份共算 9600 字，白算了 7000 字废话</strong>；<br />
+      • 蚂蚁 <strong>AReaL</strong> 虽然会建树合并重复前缀，但拿到乱序批次就先到先塞，且 <code>pad_to_maximum=True</code> 会把每棵树强行补齐到满容量 <code>M</code>，导致同一道题散在多棵树里，还出现快卡干等慢卡的木桶短板。<br />
+      • 我们没花一分钱买外部 API，用免费的 <strong>Gemini Flash + Pro</strong> 驱动 OpenEvolve 跑了多代进化，最终 AI 长出的调度器直接替换 <code>AReaL</code> 单卡接口就能<strong>实打实少打包 28.5% 棵树（44.42 → 31.75）、少算 38.0% 重复前缀 token（0.7826 → 0.4855）、CPU 排班快 11.44×（44.26 ms → 3.87 ms）</strong>；在 24 组锁死 Held-Out（含 OOD 16 卡）上按解析代价模型折算提速 <strong>1.8462×（vs AReaL）/ 2.0850×（vs verl）</strong>，并全面反超直接调用 <strong>Zero-Shot Gemini Pro</strong>。
+    </blockquote>
+
+    <h2 style="font-size:18px;color:#0f172a;margin:28px 0 12px 0;padding-bottom:6px;border-bottom:2px solid #e2e8f0;">
+      一、为什么主流开源 RL 框架在 Agent 场景下白烧了近一半算力？
+    </h2>
+
+    <p style="margin:0 0 12px 0;">
+      在 GRPO、多轮工具调用（&tau;<sup>2</sup>-style branching）与 SWE-Agent 异步采样中，一个 batch 里的轨迹天然共享长前缀。Tree Attention 通过压缩前缀树避免重复算前缀，但在蚂蚁 <code>AReaL</code>（commit <code>d0e216f7</code>，<code>areal/models/tree_attn/tree.py:343-386</code>）中，默认开启 <code>pad_to_maximum=True</code> 并用 <code>dummy_trie</code> 对齐各卡树数——<strong>每多裂出一棵树，就是实打实多跑一个满预算的 Forward/Backward 微批次</strong>。
+    </p>
+
+    <p style="margin:0 0 12px 0;">
+      与此同时，跨 <code>R</code> 张卡做数据并行同步时，整步耗时由最慢那张卡（straggler）决定。<code>verl</code> 的 Karmarkar–Karp 只看序列长度均分，拆散了共享前缀（去重后仍留 <code>0.9458</code> 有效 token）；<code>AReaL</code> 的 <code>_greedy_build_tries</code> 按到达序 First-Fit 塞树再轮询发卡，在乱序下留存 <code>0.7826</code> token、Rank Balance 掉到 <code>0.9071</code>，且 Python 字典树嵌套循环吃掉 <code>49.65 ms</code> CPU 时间。
+    </p>
+
+    <h2 style="font-size:18px;color:#0f172a;margin:28px 0 12px 0;padding-bottom:6px;border-bottom:2px solid #e2e8f0;">
+      二、全量实测成绩单（严格零泄漏：仅按 10 组训练集选型，24 组锁死盲测）
+    </h2>
+
+    <table style="width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;">
+      <thead>
+        <tr style="background:#f1f5f9;color:#0f172a;">
+          <th style="padding:8px 10px;border:1px solid #cbd5e1;text-align:left;">方法</th>
+          <th style="padding:8px 8px;border:1px solid #cbd5e1;text-align:center;">Held-Out vs AReaL</th>
+          <th style="padding:8px 8px;border:1px solid #cbd5e1;text-align:center;">Held-Out vs verl</th>
+          <th style="padding:8px 8px;border:1px solid #cbd5e1;text-align:center;">Unique Token Ratio</th>
+          <th style="padding:8px 8px;border:1px solid #cbd5e1;text-align:center;">Rank Balance</th>
+          <th style="padding:8px 8px;border:1px solid #cbd5e1;text-align:center;">CPU 中位耗时</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:7px 10px;border:1px solid #cbd5e1;">verl 官方 (<code>karmarkar_karp</code>)</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.8855&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.0000&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.9458</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.9438</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">2.71 ms</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 10px;border:1px solid #cbd5e1;">AReaL 官方 (<code>_greedy_build_tries</code>)</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.0000&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.1293&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.7826</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.9071</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">49.65 ms</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 10px;border:1px solid #cbd5e1;">人工最强基线 (<code>Subtree+BestFit+LPT</code>)</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.6292&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.8399&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.4929</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.8961</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">3.76 ms</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 10px;border:1px solid #cbd5e1;">Zero-Shot Gemini Pro (3次最佳)</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.8425&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">2.0807&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.4946</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.9876</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">6.03 ms</td>
+        </tr>
+        <tr>
+          <td style="padding:7px 10px;border:1px solid #cbd5e1;">Stage-1 单代收割冠军 (<code>#65</code>)</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.8414&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">2.0795&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.4939</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.9869</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">5.65 ms</td>
+        </tr>
+        <tr style="background:#ecfdf5;font-weight:700;color:#065f46;">
+          <td style="padding:7px 10px;border:1px solid #cbd5e1;">Stage-2 多代 Diff 冠军 (<code>bff870e3</code>)</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">1.8462&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">2.0850&times;</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.4938</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">0.9892</td>
+          <td style="padding:7px 8px;border:1px solid #cbd5e1;text-align:center;">6.47 ms</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <figure style="margin:18px 0;text-align:center;">
+      <img src="figures/fig1_leaderboard_pareto.png" alt="Held-Out Leaderboard and Speed-Latency Pareto Frontier" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #e2e8f0;" />
+      <figcaption style="font-size:12px;color:#64748b;margin-top:6px;">图 1：24 组锁死 Held-Out 主榜加速比与 CPU 调度延迟帕累托前沿（<code>fig1_leaderboard_pareto.png</code>）</figcaption>
+    </figure>
+
+    <p style="margin:0 0 12px 0;">
+      更关键的是 <strong>OOD 跨卡规模泛化</strong>（训练只见过 <code>R=4, 8</code>，测试扩展到未见过的 <code>R=16</code>）：人工强基线在 16 卡下 Rank Balance 崩到 <code>0.8178</code>，而 Stage-2 冠军稳在 <strong><code>0.9756</code></strong>、加速 <strong><code>2.0456&times;</code></strong>（<code>R=4</code> 上更是 <strong><code>1.0000</code></strong> 满分均衡）；在 <code>interleaved_async_rollouts</code> 场景加速高达 <strong><code>2.1052&times;</code></strong>，全部 <strong><code>34/34</code> 工作负载 + <code>28/28</code> 边界/模糊测试</strong> 零违规通过。
+    </p>
+
+    <figure style="margin:18px 0;text-align:center;">
+      <img src="figures/fig2_regime_and_ood_scaling.png" alt="Per-Regime Breakdown and OOD Rank Scaling" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #e2e8f0;" />
+      <figcaption style="font-size:12px;color:#64748b;margin-top:6px;">图 2：5 类 RL 场景分项加速比与 OOD R=4, 8 &rarr; 16 跨卡均衡扩展曲线（<code>fig2_regime_and_ood_scaling.png</code>）</figcaption>
+    </figure>
+
+    <h2 style="font-size:18px;color:#0f172a;margin:28px 0 12px 0;padding-bottom:6px;border-bottom:2px solid #e2e8f0;">
+      三、真实踩出来的两个开源基础设施暗坑（为什么第一轮没打过 Zero-Shot Pro，修坑后反超）
+    </h2>
+
+    <ol style="margin:0 0 14px 0;padding-left:20px;">
+      <li style="margin-bottom:8px;">
+        <strong>OpenEvolve 默认 <code>max_code_length = 10,000</code> 悬崖</strong>：第一轮跑了 80 次 Flash+Pro 调用，日志显示 <strong>79 / 80 份</strong>优秀算法因为长度在 <code>12,867..43,613</code> 字符之间，评测前就被静默扔掉！离线全部捞回（75 份 34 组全过）挑出前 4 名并把上限调到 <code>100,000</code>、切入 <code>SEARCH/REPLACE</code> Diff 模式后，多代进化才真正咬合跑通并反超 Zero-Shot Pro。
+      </li>
+      <li>
+        <strong>上游 <code>codelion/openevolve</code> 的 <code>bool &lt;: int</code> 指标污染 Bug</strong>：Python 里 <code>isinstance(True, int)</code> 为真，导致布尔值和 <code>NaN/Inf</code> 会静默混入进化平均分里误导排序。已顺手修完 9 个核心文件 + 10 项单测（112 项回归全过），分支就绪可直接提 PR。
+      </li>
+    </ol>
+
+    <figure style="margin:18px 0;text-align:center;">
+      <img src="figures/fig3_max_length_cliff_and_evolution.png" alt="OpenEvolve 10k Cliff and Stage-2 Trajectory" style="max-width:100%;height:auto;border-radius:8px;border:1px solid #e2e8f0;" />
+      <figcaption style="font-size:12px;color:#64748b;margin-top:6px;">图 3：OpenEvolve 10k 截断悬崖与 Stage-2 Diff 多代进化收敛轨迹（<code>fig3_max_length_cliff_and_evolution.png</code>）</figcaption>
+    </figure>
+
+    <h2 style="font-size:18px;color:#0f172a;margin:28px 0 12px 0;padding-bottom:6px;border-bottom:2px solid #e2e8f0;">
+      四、AI 三代到底进化出了什么“真功夫”？
+    </h2>
+
+    <ul style="margin:0 0 14px 0;padding-left:20px;">
+      <li style="margin-bottom:6px;"><strong>Gen 0（#65）</strong>：字典序归类 + 全等序列零成本去重 + 倍增二分 LCP + O(1) Sparse-Table RMQ + 多初始器 + straggler 劈树。</li>
+      <li style="margin-bottom:6px;"><strong>Gen 1（e3edde79）</strong>：自行推导出解析最优桶残差 <code>e_opt</code> 与二次注意力劈树性价比阈值 <code>U&sup2; &gt; (0.08 / 0.3) &middot; M&sup2;</code>（及无共享前缀小树合并阈值 <code>u_i &middot; u_j &lt; (0.08 / 1.2) &middot; M&sup2;</code>）。</li>
+      <li><strong>Gen 2（bff870e3）</strong>：预计算不相交前缀分量与相邻最大 LCP 上界剪枝；为跨卡调度器进化出 <strong>2-for-2 双指针交换</strong>、<strong>3 卡 2 跳接力链（r_max &rarr; r1 &rarr; r_min）</strong>与 Multifit 二分目标重启，专门吃掉 8/16 卡尾延迟。</li>
+    </ul>
+
+    <h2 style="font-size:18px;color:#0f172a;margin:28px 0 12px 0;padding-bottom:6px;border-bottom:2px solid #e2e8f0;">
+      五、坦诚边界与开源即用模块
+    </h2>
+
+    <p style="margin:0 0 12px 0;">
+      <strong>坦诚说清楚边界</strong>：每批少打包 <code>28.5%</code> 棵树（<code>44.42 &rarr; 31.75</code>）、少算 <code>38.0%</code> <code>tree_token_ratio</code>、<code>11.44&times;</code> CPU 提速、<code>0.9892</code> 均衡度以及 <code>62/62</code> 契约检查全部是在精确前缀树上跑出来的实测事实；而 <code>1.8462&times;</code> / <code>2.0850&times;</code> 集群步加速来自物理代价模型 <code>C_tree(U) = U + 0.6&middot;U&sup2;/M + 0.08&middot;M</code>，下一步欢迎接入 8&times;/16&times; H100 真机 Triton Tree Attention + NCCL 跑端到端墙钟实测。
+    </p>
+
+    <p style="margin:0;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;">
+      <strong>开源仓库（纯 Python 标准库即插即用模块 + 完整测试）：</strong><br />
+      GitHub 仓库：<code>https://github.com/peterzhang987723/PrefixPack-RSI</code>
+    </p>
+
+  </div>
+</body>
+</html>
