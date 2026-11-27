@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="580" viewBox="0 0 1280 580">
+<defs><style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+</style></defs>
+<rect width="1280" height="580" fill="#0F172A" rx="12"/>
+<text x="32" y="38" fill="#F8FAFC" font-size="20" font-weight="700">5-Framework Zero-GPU Benchmark: Serving KV Prefix Reuse vs RL Tree Packing</text>
+<text x="32" y="60" fill="#94A3B8" font-size="13">24 locked held-out RL workloads (seed=999001, 3,185,513 prompt tokens) | Parity verified against pinned vLLM &amp; SGLang</text>
+<rect x="32" y="82" width="608" height="468" fill="#1E293B" rx="10" stroke="#334155"/>
+<text x="50" y="108" fill="#F8FAFC" font-size="15" font-weight="600">Track A: Serving KV Prefix Hit Rate under Memory Pressure</text>
+<line x1="50" y1="128" x2="66" y2="128" stroke="#F43F5E" stroke-width="3"/>
+<circle cx="58" cy="128" r="3.5" fill="#F43F5E"/>
+<text x="72" y="132" fill="#F8FAFC" font-size="10.8">vLLM V1 (B=16, FCFS)</text>
+<line x1="244" y1="128" x2="260" y2="128" stroke="#F59E0B" stroke-width="3"/>
+<circle cx="252" cy="128" r="3.5" fill="#F59E0B"/>
+<text x="266" y="132" fill="#F8FAFC" font-size="10.8">SGLang (P=16, FCFS)</text>
+<line x1="438" y1="128" x2="454" y2="128" stroke="#94A3B8" stroke-width="3"/>
+<circle cx="446" cy="128" r="3.5" fill="#94A3B8"/>
+<text x="460" y="132" fill="#F8FAFC" font-size="10.8">SGLang (P=1, FCFS)</text>
+<line x1="50" y1="148" x2="66" y2="148" stroke="#38BDF8" stroke-width="3"/>
+<circle cx="58" cy="148" r="3.5" fill="#38BDF8"/>
+<text x="72" y="152" fill="#F8FAFC" font-size="10.8">SGLang (P=1, LPM)</text>
+<line x1="244" y1="148" x2="260" y2="148" stroke="#10B981" stroke-width="3"/>
+<circle cx="252" cy="148" r="3.5" fill="#10B981"/>
+<text x="266" y="152" fill="#F8FAFC" font-size="10.8">SGLang (P=1, DFS-Weight)</text>
+<line x1="84" y1="502.0" x2="570" y2="502.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="506.0" fill="#94A3B8" font-size="10.5" text-anchor="end">30%</text>
+<line x1="84" y1="422.5" x2="570" y2="422.5" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="426.5" fill="#94A3B8" font-size="10.5" text-anchor="end">40%</text>
+<line x1="84" y1="343.0" x2="570" y2="343.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="347.0" fill="#94A3B8" font-size="10.5" text-anchor="end">50%</text>
+<line x1="84" y1="263.5" x2="570" y2="263.5" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="267.5" fill="#94A3B8" font-size="10.5" text-anchor="end">60%</text>
+<line x1="84" y1="184.0" x2="570" y2="184.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="76" y="188.0" fill="#94A3B8" font-size="10.5" text-anchor="end">70%</text>
+<line x1="84.0" y1="184" x2="84.0" y2="502" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="84.0" y="520" fill="#94A3B8" font-size="11" text-anchor="middle">25% KV</text>
+<line x1="246.0" y1="184" x2="246.0" y2="502" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="246.0" y="520" fill="#94A3B8" font-size="11" text-anchor="middle">50% KV</text>
+<line x1="408.0" y1="184" x2="408.0" y2="502" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="408.0" y="520" fill="#94A3B8" font-size="11" text-anchor="middle">75% KV</text>
+<line x1="570.0" y1="184" x2="570.0" y2="502" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="570.0" y="520" fill="#94A3B8" font-size="11" text-anchor="middle">100% KV</text>
+<text x="327.0" y="540" fill="#94A3B8" font-size="11.5" text-anchor="middle">KV Cache Memory Budget (% of Exact Sequence-Trie Tokens)</text>
+<line x1="84" y1="255.9" x2="570" y2="255.9" stroke="#A78BFA" stroke-width="1.5" stroke-dasharray="6,4"/>
+<text x="566.0" y="249.9" fill="#A78BFA" font-size="10.5" font-weight="600" text-anchor="end">Trie Reuse Ceiling (61.0%)</text>
+<polyline points="84.0,325.6 246.0,267.3 408.0,263.1 570.0,262.5" fill="none" stroke="#F43F5E" stroke-width="2.8" stroke-dasharray="4,3"/>
+<circle cx="84.0" cy="325.6" r="4" fill="#F43F5E" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="246.0" cy="267.3" r="4" fill="#F43F5E" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="408.0" cy="263.1" r="4" fill="#F43F5E" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="570.0" cy="262.5" r="4" fill="#F43F5E" stroke="#0F172A" stroke-width="1.2"/>
+<polyline points="84.0,335.2 246.0,268.8 408.0,263.7 570.0,262.5" fill="none" stroke="#F59E0B" stroke-width="2.2" stroke-dasharray="6,3"/>
+<circle cx="84.0" cy="335.2" r="4" fill="#F59E0B" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="246.0" cy="268.8" r="4" fill="#F59E0B" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="408.0" cy="263.7" r="4" fill="#F59E0B" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="570.0" cy="262.5" r="4" fill="#F59E0B" stroke="#0F172A" stroke-width="1.2"/>
+<polyline points="84.0,331.0 246.0,262.3 408.0,257.1 570.0,255.9" fill="none" stroke="#94A3B8" stroke-width="2.2"/>
+<circle cx="84.0" cy="331.0" r="4" fill="#94A3B8" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="246.0" cy="262.3" r="4" fill="#94A3B8" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="408.0" cy="257.1" r="4" fill="#94A3B8" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="570.0" cy="255.9" r="4" fill="#94A3B8" stroke="#0F172A" stroke-width="1.2"/>
+<polyline points="84.0,255.9 246.0,255.9 408.0,255.9 570.0,255.9" fill="none" stroke="#38BDF8" stroke-width="2.2"/>
+<circle cx="84.0" cy="255.9" r="4" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="246.0" cy="255.9" r="4" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="408.0" cy="255.9" r="4" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="570.0" cy="255.9" r="4" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
+<polyline points="84.0,255.9 246.0,255.9 408.0,255.9 570.0,255.9" fill="none" stroke="#10B981" stroke-width="2.8" stroke-dasharray="7,4"/>
+<circle cx="84.0" cy="255.9" r="4" fill="#10B981" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="246.0" cy="255.9" r="4" fill="#10B981" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="408.0" cy="255.9" r="4" fill="#10B981" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="570.0" cy="255.9" r="4" fill="#10B981" stroke="#0F172A" stroke-width="1.2"/>
+<line x1="575.0" y1="255.9" x2="582.0" y2="255.9" stroke="#94A3B8" stroke-width="1" opacity="0.7"/>
+<text x="585.0" y="259.9" fill="#94A3B8" font-size="10.5" font-weight="700">61.0%</text>
+<line x1="575.0" y1="255.9" x2="582.0" y2="270.9" stroke="#38BDF8" stroke-width="1" opacity="0.7"/>
+<text x="585.0" y="274.9" fill="#38BDF8" font-size="10.5" font-weight="700">61.0%</text>
+<line x1="575.0" y1="255.9" x2="582.0" y2="285.9" stroke="#10B981" stroke-width="1" opacity="0.7"/>
+<text x="585.0" y="289.9" fill="#10B981" font-size="10.5" font-weight="700">61.0%</text>
+<line x1="575.0" y1="262.5" x2="582.0" y2="300.9" stroke="#F43F5E" stroke-width="1" opacity="0.7"/>
+<text x="585.0" y="304.9" fill="#F43F5E" font-size="10.5" font-weight="700">60.1%</text>
+<line x1="575.0" y1="262.5" x2="582.0" y2="315.9" stroke="#F59E0B" stroke-width="1" opacity="0.7"/>
+<text x="585.0" y="319.9" fill="#F59E0B" font-size="10.5" font-weight="700">60.1%</text>
+<text x="92.0" y="246.9" fill="#10B981" font-size="10.5" font-weight="700">DFS @25%: 61.0%</text>
+<text x="92.0" y="341.6" fill="#F43F5E" font-size="10.5" font-weight="700">vLLM @25%: 52.2%</text>
+<rect x="660" y="82" width="588" height="468" fill="#1E293B" rx="10" stroke="#334155"/>
+<text x="678" y="108" fill="#F8FAFC" font-size="15" font-weight="600">Track B: RL Training Sequence Packing (24 Held-Out Workloads)</text>
+<text x="678" y="128" fill="#94A3B8" font-size="11">Comparison on Prefix Token Savings (%) and GPU Speedup vs verl Karmarkar-Karp</text>
+<text x="833" y="175" fill="#F8FAFC" font-size="11.5" font-weight="600" text-anchor="end">verl (Karmarkar-Karp)</text>
+<text x="833" y="193" fill="#94A3B8" font-size="10" text-anchor="end">bal 0.944 | 2.7ms CPU</text>
+<rect x="845" y="162" width="115.2" height="15" fill="#F43F5E" rx="3"/>
+<text x="968.2" y="174" fill="#F8FAFC" font-size="10.8" font-weight="600">1.00x GPU speedup</text>
+<rect x="845" y="182" width="22.1" height="15" fill="#38BDF8" opacity="0.82" rx="3"/>
+<text x="875.1" y="194" fill="#38BDF8" font-size="10.5">5.4% tokens saved</text>
+<text x="833" y="249" fill="#F8FAFC" font-size="11.5" font-weight="600" text-anchor="end">AReaL (Greedy Trie)</text>
+<text x="833" y="267" fill="#94A3B8" font-size="10" text-anchor="end">bal 0.907 | 49.6ms CPU</text>
+<rect x="845" y="236" width="130.1" height="15" fill="#94A3B8" rx="3"/>
+<text x="983.1" y="248" fill="#F8FAFC" font-size="10.8" font-weight="600">1.13x GPU speedup</text>
+<rect x="845" y="256" width="88.6" height="15" fill="#38BDF8" opacity="0.82" rx="3"/>
+<text x="941.6" y="268" fill="#38BDF8" font-size="10.5">21.7% tokens saved</text>
+<text x="833" y="323" fill="#F8FAFC" font-size="11.5" font-weight="600" text-anchor="end">Human (Subtree+BestFit)</text>
+<text x="833" y="341" fill="#94A3B8" font-size="10" text-anchor="end">bal 0.896 | 3.8ms CPU</text>
+<rect x="845" y="310" width="212.0" height="15" fill="#A78BFA" rx="3"/>
+<text x="1065.0" y="322" fill="#F8FAFC" font-size="10.8" font-weight="600">1.84x GPU speedup</text>
+<rect x="845" y="330" width="206.7" height="15" fill="#38BDF8" opacity="0.82" rx="3"/>
+<text x="1059.7" y="342" fill="#38BDF8" font-size="10.5">50.7% tokens saved</text>
+<text x="833" y="397" fill="#F8FAFC" font-size="11.5" font-weight="700" text-anchor="end">PrefixPack-RSI Stage-2</text>
+<text x="833" y="415" fill="#94A3B8" font-size="10" text-anchor="end">bal 0.989 | 6.5ms CPU</text>
+<rect x="845" y="384" width="240.2" height="15" fill="#10B981" rx="3"/>
+<text x="1093.2" y="396" fill="#F8FAFC" font-size="10.8" font-weight="700">2.08x GPU speedup</text>
+<rect x="845" y="404" width="206.4" height="15" fill="#38BDF8" opacity="0.82" rx="3"/>
+<text x="1059.4" y="416" fill="#38BDF8" font-size="10.5">50.6% tokens saved</text>
+<rect x="678" y="460" width="552" height="72" fill="#0F172A" rx="8" stroke="#334155"/>
+<text x="692" y="482" fill="#10B981" font-size="11.5" font-weight="700">Track C: Upstream Zero-GPU Invariant &amp; Bug Audit Scorecard (5 Repos)</text>
+<text x="692" y="501" fill="#F8FAFC" font-size="10.8">vLLM V1 (8,000 steps) &amp; SGLang (12,000 steps): 0 invariant failures (honest negatives)</text>
+<text x="692" y="519" fill="#94A3B8" font-size="10.8">verl (PR #8885, #8886) | OpenEvolve (PR #625, #626) | AReaL (Issue #2014 + drop-in module)</text>
+</svg>

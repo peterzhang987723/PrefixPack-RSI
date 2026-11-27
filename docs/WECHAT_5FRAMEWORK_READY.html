@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>零 GPU 深挖五大 LLM/RL 框架：vLLM、SGLang、verl、AReaL 与 OpenEvolve 审计与横评</title>
+</head>
+<body style="margin:0;padding:0;background:#ffffff;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.75;font-size:16px;">
+<section style="max-width:740px;margin:0 auto;padding:24px 18px;">
+  <p style="font-size:13px;color:#64748b;letter-spacing:0.5px;margin:0 0 8px 0;">LLM Infra &amp; RL Systems 深度实战</p>
+  <h1 style="font-size:24px;line-height:1.35;color:#0f172a;margin:0 0 16px 0;font-weight:700;">零 GPU 深挖五大开源 LLM / RL 框架：我们在 vLLM、SGLang、verl、AReaL 与 OpenEvolve 中发现了什么？</h1>
+
+  <blockquote style="margin:0 0 22px 0;padding:14px 16px;background:#f8fafc;border-left:4px solid #10b981;color:#334155;font-size:15px;">
+    <strong>核心成果：</strong>纯本地 CPU 完成 20,000 步状态机 Fuzzing + Bit-Exact 上游源码对拍 + 318 万 token 五框架横评，已向 <strong>OpenEvolve (#625, #626)</strong>、<strong>verl (#8885, #8886)</strong> 与 <strong>AReaL (#2014)</strong> 提交 4 个工程 PR 与 1 个优化提案，并将 vLLM V1 与 SGLang 的零报错 Fuzz 阴性结果如实公开。
+  </blockquote>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">一、 为什么没有 H100，依然能切中核心痛点？</h2>
+  <p style="margin:0 0 14px 0;">在大模型推理（vLLM、SGLang）与 Agentic RL 训练（verl、AReaL）里，最隐蔽的稳定性与吞吐瓶颈往往不在 CUDA Kernel，而在于<strong>纯 CPU 控制面</strong>：KV Block 状态机链表、Radix 前缀树驱逐、样本 UID 分桶打包、数学奖励正则解析，以及进化搜索引擎的边界防御。</p>
+  <p style="margin:0 0 14px 0;">因此我们拉取五大框架最新 <code>main</code> 源码，完全脱离 GPU 与云端 API，用纯 CPU 跑通了从不变量 Fuzzing 到 24 组锁定工作负载（<code>3,185,513</code> prompt tokens）的完整链路。</p>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">二、 五大框架上游审计全景图</h2>
+  <table style="width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0 20px 0;">
+    <thead>
+      <tr style="background:#0f172a;color:#f8fafc;">
+        <th style="padding:9px 10px;text-align:left;border:1px solid #334155;">框架与模块</th>
+        <th style="padding:9px 10px;text-align:left;border:1px solid #334155;">CPU 审计 / 测试验证</th>
+        <th style="padding:9px 10px;text-align:left;border:1px solid #334155;">上游状态</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#ffffff;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>vLLM V1</strong><br/><span style="color:#64748b;">BlockPool (0ee12948)</span></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">8,000 步随机双向链表与缓存池 Fuzz，<strong>0 失败</strong></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">如实记录（Honest Negative）</td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>SGLang</strong><br/><span style="color:#64748b;">RadixCache (c17042d2)</span></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">12,000 步 × 6 配置（LRU/LFU/SLRU/EAGLE）Fuzz，<strong>0 失败</strong></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">如实记录（Honest Negative）</td>
+      </tr>
+      <tr style="background:#ffffff;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>verl</strong><br/><span style="color:#64748b;">seqlen_balancing.py</span></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">修复交错 UID 被拆分、全零 mask <code>IndexError</code>、非整除切片</td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><a href="https://github.com/verl-project/verl/pull/8885" style="color:#0284c7;text-decoration:none;">PR #8885</a></td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>verl</strong><br/><span style="color:#64748b;">math_reward.py</span></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">修复 <code>\fbox</code>、混合空格、多单位断言崩溃（4/4 单测）</td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><a href="https://github.com/verl-project/verl/pull/8886" style="color:#0284c7;text-decoration:none;">PR #8886</a></td>
+      </tr>
+      <tr style="background:#ffffff;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>OpenEvolve</strong><br/><span style="color:#64748b;">指标与解析控制面</span></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">PR #625 防 bool/NaN 污染（1,175 单测）；PR #626 长度饥饿警告与嵌套反引号修复（1,168 单测）</td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><a href="https://github.com/algorithmicsuperintelligence/openevolve/pull/625" style="color:#0284c7;text-decoration:none;">#625</a> &amp; <a href="https://github.com/algorithmicsuperintelligence/openevolve/pull/626" style="color:#0284c7;text-decoration:none;">#626</a></td>
+      </tr>
+      <tr style="background:#f8fafc;">
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><strong>AReaL &amp; PrefixPack-RSI</strong><br/><span style="color:#64748b;">_greedy_build_tries</span></td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;">24 个锁定多轮/GRPO 工作负载实现 <strong>1.85×</strong> vs AReaL / <strong>2.09×</strong> vs verl</td>
+        <td style="padding:8px 10px;border:1px solid #cbd5e1;"><a href="https://github.com/areal-project/AReaL/issues/2014" style="color:#0284c7;text-decoration:none;">RFC #2014</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p style="margin:0 0 14px 0;padding:12px;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;font-size:14px;color:#92400e;">
+    <strong>提示（公众号插图占位）：</strong>请在微信编辑器此处上传项目中的高清大图 <code>docs/figures/fig4_4framework_prefix_bench.png</code>，展示 Track A 前缀命中率曲线与 Track B 打包加速对比。
+  </p>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">三、 核心实验发现：KV Cache 紧张时，决定命中率的往往是队列顺序</h2>
+  <p style="margin:0 0 14px 0;">我们把 24 个包含多轮分支、GRPO 组采样、长尾 SWE-Agent 和紧容量装箱的真实 token 序列，输入与真实 <code>vLLM V1 BlockPool</code> 和 <code>SGLang RadixCache</code> 对拍一致的评测管线，并在 <strong>25% / 50% / 75% / 100%</strong> 四个 KV 显存预算下压力测试（理论前缀重合上限为 <strong>60.96%</strong>）：</p>
+  <ul style="padding-left:20px;margin:0 0 16px 0;">
+    <li><strong>100% 充裕预算下差别很小：</strong><code>vLLM V1 (B=16)</code> 与 <code>SGLang (P=16)</code> 均为 <code>60.12%</code>，细粒度 <code>P=1</code> 达到 <code>60.96%</code>。</li>
+    <li><strong>25% 高压显存下高下立判：</strong>由于异步请求交错到来，<code>FCFS</code> 队列会在同一前缀的子分支尚未返回前把父节点淘汰出 cache，命中率跌至 <code>50.98% ~ 52.19%</code>；而改为 <strong><code>LPM</code> 或 <code>DFS-Weight</code></strong> 后，命中率直接稳在 <strong><code>60.96%</code></strong>（冗余 prefill 从 152 万 token 降至 124 万，<code>tight_capacity_bin_trap</code> 单场景提升高达 <strong>+16.27%</strong>）。</li>
+  </ul>
+
+  <h2 style="font-size:19px;color:#0f172a;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin:28px 0 14px 0;">四、 在 RL 训练侧：把 Prefix 感知推向多卡协同</h2>
+  <p style="margin:0 0 14px 0;">当切换到训练阶段时，只做单机树注意力还不够。我们用 OpenEvolve 自进化得到的 <code>PrefixPack-RSI Stage-2</code> 调度器，在相同 24 个锁定工作负载上交出了如下答卷：</p>
+  <ul style="padding-left:20px;margin:0 0 16px 0;">
+    <li>相对 <code>verl (Karmarkar-Karp)</code> 等效 GPU 步耗时提速 <strong><code>2.0850×</code></strong>；相对 <code>AReaL (_greedy_build_tries)</code> 提速 <strong><code>1.8462×</code></strong>。</li>
+    <li>前缀 token 节省率达 <strong><code>50.62%</code></strong>（AReaL 原版 <code>21.74%</code>，verl 原版 <code>5.42%</code>），多卡 Rank 负载均衡度高达 <strong><code>0.9892</code></strong>，CPU 中位调度耗时仅 <strong><code>6.47 ms</code></strong>（AReaL 原版 <code>49.65 ms</code>）。</li>
+  </ul>
+
+  <p style="margin:20px 0 0 0;padding-top:14px;border-top:1px solid #e2e8f0;font-size:14px;color:#475569;">
+    完整代码、零 GPU 测试套件及 SVG 矢量图已开源：<strong>github.com/peterzhang987723/PrefixPack-RSI</strong>
+  </p>
+</section>
+</body>
+</html>

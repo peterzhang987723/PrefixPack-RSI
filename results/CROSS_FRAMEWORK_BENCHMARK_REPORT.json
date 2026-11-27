@@ -1,0 +1,832 @@
+{
+  "workload_count": 24,
+  "total_prompt_tokens": 3185513,
+  "total_unique_trie_tokens": 1243638,
+  "oracle_prefix_reuse_ceiling_pct": 60.96,
+  "wall_seconds": 52.986,
+  "upstream_parity": {
+    "upstream_parity_verified": true,
+    "sglang_checked_workloads": 12,
+    "vllm_checked_workloads": 6,
+    "notes": [
+      "Bit-exact upstream parity verified across 12 SGLang RadixCache runs and 6 vLLM V1 BlockPool bounded-KV runs."
+    ]
+  },
+  "track_a_serving_kv_reuse": {
+    "vLLM V1 BlockPool (B=16, FCFS)": {
+      "25pct": {
+        "hit_rate_pct": 52.19,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1662544,
+        "redundant_prefill_tokens": 1522969,
+        "evictions": 73932,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 51.14,
+            "cached_tokens": 388160,
+            "redundant_prefill_tokens": 370914
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 30.4,
+            "cached_tokens": 145424,
+            "redundant_prefill_tokens": 332986
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 58.64,
+            "cached_tokens": 371936,
+            "redundant_prefill_tokens": 262372
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 64.22,
+            "cached_tokens": 598976,
+            "redundant_prefill_tokens": 333735
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 41.48,
+            "cached_tokens": 158048,
+            "redundant_prefill_tokens": 222962
+          }
+        }
+      },
+      "50pct": {
+        "hit_rate_pct": 59.52,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1896016,
+        "redundant_prefill_tokens": 1289497,
+        "evictions": 39908,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 55.53,
+            "cached_tokens": 421488,
+            "redundant_prefill_tokens": 337586
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 37.23,
+            "cached_tokens": 178112,
+            "redundant_prefill_tokens": 300298
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 68.22,
+            "cached_tokens": 432720,
+            "redundant_prefill_tokens": 201588
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 69.6,
+            "cached_tokens": 649200,
+            "redundant_prefill_tokens": 283511
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.3,
+            "cached_tokens": 214496,
+            "redundant_prefill_tokens": 166514
+          }
+        }
+      },
+      "75pct": {
+        "hit_rate_pct": 60.05,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1912784,
+        "redundant_prefill_tokens": 1272729,
+        "evictions": 19426,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 55.53,
+            "cached_tokens": 421488,
+            "redundant_prefill_tokens": 337586
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 38.47,
+            "cached_tokens": 184048,
+            "redundant_prefill_tokens": 294362
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 69.14,
+            "cached_tokens": 438560,
+            "redundant_prefill_tokens": 195748
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 69.94,
+            "cached_tokens": 652320,
+            "redundant_prefill_tokens": 280391
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.79,
+            "cached_tokens": 216368,
+            "redundant_prefill_tokens": 164642
+          }
+        }
+      },
+      "100pct": {
+        "hit_rate_pct": 60.12,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1915280,
+        "redundant_prefill_tokens": 1270233,
+        "evictions": 38,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 55.53,
+            "cached_tokens": 421488,
+            "redundant_prefill_tokens": 337586
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 38.99,
+            "cached_tokens": 186544,
+            "redundant_prefill_tokens": 291866
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 69.14,
+            "cached_tokens": 438560,
+            "redundant_prefill_tokens": 195748
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 69.94,
+            "cached_tokens": 652320,
+            "redundant_prefill_tokens": 280391
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.79,
+            "cached_tokens": 216368,
+            "redundant_prefill_tokens": 164642
+          }
+        }
+      }
+    },
+    "SGLang RadixCache (P=16, FCFS)": {
+      "25pct": {
+        "hit_rate_pct": 50.98,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1623936,
+        "redundant_prefill_tokens": 1561577,
+        "evictions": 4077,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 50.42,
+            "cached_tokens": 382688,
+            "redundant_prefill_tokens": 376386
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 29.41,
+            "cached_tokens": 140720,
+            "redundant_prefill_tokens": 337690
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 56.74,
+            "cached_tokens": 359904,
+            "redundant_prefill_tokens": 274404
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 63.45,
+            "cached_tokens": 591808,
+            "redundant_prefill_tokens": 340903
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 39.06,
+            "cached_tokens": 148816,
+            "redundant_prefill_tokens": 232194
+          }
+        }
+      },
+      "50pct": {
+        "hit_rate_pct": 59.33,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1890080,
+        "redundant_prefill_tokens": 1295433,
+        "evictions": 2448,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 55.53,
+            "cached_tokens": 421488,
+            "redundant_prefill_tokens": 337586
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 36.49,
+            "cached_tokens": 174576,
+            "redundant_prefill_tokens": 303834
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 67.97,
+            "cached_tokens": 431152,
+            "redundant_prefill_tokens": 203156
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 69.59,
+            "cached_tokens": 649120,
+            "redundant_prefill_tokens": 283591
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.1,
+            "cached_tokens": 213744,
+            "redundant_prefill_tokens": 167266
+          }
+        }
+      },
+      "75pct": {
+        "hit_rate_pct": 59.98,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1910720,
+        "redundant_prefill_tokens": 1274793,
+        "evictions": 1237,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 55.53,
+            "cached_tokens": 421488,
+            "redundant_prefill_tokens": 337586
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 38.12,
+            "cached_tokens": 182352,
+            "redundant_prefill_tokens": 296058
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 69.08,
+            "cached_tokens": 438192,
+            "redundant_prefill_tokens": 196116
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 69.94,
+            "cached_tokens": 652320,
+            "redundant_prefill_tokens": 280391
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.79,
+            "cached_tokens": 216368,
+            "redundant_prefill_tokens": 164642
+          }
+        }
+      },
+      "100pct": {
+        "hit_rate_pct": 60.12,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1915280,
+        "redundant_prefill_tokens": 1270233,
+        "evictions": 10,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 55.53,
+            "cached_tokens": 421488,
+            "redundant_prefill_tokens": 337586
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 38.99,
+            "cached_tokens": 186544,
+            "redundant_prefill_tokens": 291866
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 69.14,
+            "cached_tokens": 438560,
+            "redundant_prefill_tokens": 195748
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 69.94,
+            "cached_tokens": 652320,
+            "redundant_prefill_tokens": 280391
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.79,
+            "cached_tokens": 216368,
+            "redundant_prefill_tokens": 164642
+          }
+        }
+      }
+    },
+    "SGLang RadixCache (P=1, FCFS)": {
+      "25pct": {
+        "hit_rate_pct": 51.51,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1640964,
+        "redundant_prefill_tokens": 1544549,
+        "evictions": 4098,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 50.7,
+            "cached_tokens": 384882,
+            "redundant_prefill_tokens": 374192
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 29.98,
+            "cached_tokens": 143430,
+            "redundant_prefill_tokens": 334980
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 57.37,
+            "cached_tokens": 363889,
+            "redundant_prefill_tokens": 270419
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 64.15,
+            "cached_tokens": 598310,
+            "redundant_prefill_tokens": 334401
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 39.49,
+            "cached_tokens": 150453,
+            "redundant_prefill_tokens": 230557
+          }
+        }
+      },
+      "50pct": {
+        "hit_rate_pct": 60.15,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1916189,
+        "redundant_prefill_tokens": 1269324,
+        "evictions": 2463,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 37.37,
+            "cached_tokens": 178797,
+            "redundant_prefill_tokens": 299613
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 68.98,
+            "cached_tokens": 437521,
+            "redundant_prefill_tokens": 196787
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.26,
+            "cached_tokens": 655320,
+            "redundant_prefill_tokens": 277391
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 56.97,
+            "cached_tokens": 217053,
+            "redundant_prefill_tokens": 163957
+          }
+        }
+      },
+      "75pct": {
+        "hit_rate_pct": 60.81,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1937261,
+        "redundant_prefill_tokens": 1248252,
+        "evictions": 1246,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.03,
+            "cached_tokens": 186717,
+            "redundant_prefill_tokens": 291693
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.08,
+            "cached_tokens": 444516,
+            "redundant_prefill_tokens": 189792
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "100pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 0,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      }
+    },
+    "SGLang RadixCache (P=1, LPM)": {
+      "25pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 3501,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "50pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 2383,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "75pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 1208,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "100pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 0,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      }
+    },
+    "SGLang RadixCache (P=1, DFS-Weight)": {
+      "25pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 3410,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "50pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 2249,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "75pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 1117,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      },
+      "100pct": {
+        "hit_rate_pct": 60.96,
+        "total_prompt_tokens": 3185513,
+        "cached_tokens": 1941875,
+        "redundant_prefill_tokens": 1243638,
+        "evictions": 0,
+        "by_regime": {
+          "grpo_group_rollout": {
+            "hit_rate_pct": 56.32,
+            "cached_tokens": 427498,
+            "redundant_prefill_tokens": 331576
+          },
+          "heavy_tail_swe_agent": {
+            "hit_rate_pct": 39.92,
+            "cached_tokens": 190971,
+            "redundant_prefill_tokens": 287439
+          },
+          "interleaved_async_rollouts": {
+            "hit_rate_pct": 70.14,
+            "cached_tokens": 444876,
+            "redundant_prefill_tokens": 189432
+          },
+          "tau2_multi_turn_branching": {
+            "hit_rate_pct": 70.6,
+            "cached_tokens": 658505,
+            "redundant_prefill_tokens": 274206
+          },
+          "tight_capacity_bin_trap": {
+            "hit_rate_pct": 57.75,
+            "cached_tokens": 220025,
+            "redundant_prefill_tokens": 160985
+          }
+        }
+      }
+    }
+  },
+  "track_b_rl_training_packing": {
+    "contract_verified_workloads": 24,
+    "contract_check_wall_s": 2.3262,
+    "single_rank_areal_parity": {
+      "heldout_batches": 24,
+      "areal_single_rank": {
+        "mean_tree_token_ratio": 0.7826,
+        "mean_num_trees": 44.42,
+        "median_cpu_ms_mean": 44.26
+      },
+      "prefixpack_single_rank": {
+        "mean_tree_token_ratio": 0.4855,
+        "mean_num_trees": 31.75,
+        "median_cpu_ms_mean": 3.87,
+        "geom_single_rank_ctree_speedup": 1.711
+      }
+    },
+    "leaderboard_heldout": [
+      {
+        "method": "verl Official (karmarkar_karp)",
+        "gpu_speedup_vs_verl": 1.0,
+        "gpu_speedup_vs_areal": 0.8855,
+        "unique_token_ratio": 0.9458,
+        "token_savings_pct": 5.42,
+        "rank_balance": 0.9438,
+        "median_cpu_ms": 2.71
+      },
+      {
+        "method": "AReaL Official (_greedy_build_tries)",
+        "gpu_speedup_vs_verl": 1.1293,
+        "gpu_speedup_vs_areal": 1.0,
+        "unique_token_ratio": 0.7826,
+        "token_savings_pct": 21.74,
+        "rank_balance": 0.9071,
+        "median_cpu_ms": 49.65
+      },
+      {
+        "method": "Human Baseline (Lex+FFD+LPT)",
+        "gpu_speedup_vs_verl": 1.7892,
+        "gpu_speedup_vs_areal": 1.5844,
+        "unique_token_ratio": 0.5058,
+        "token_savings_pct": 49.42,
+        "rank_balance": 0.8996,
+        "median_cpu_ms": 0.9
+      },
+      {
+        "method": "Human Baseline (Subtree+BestFit+LPT)",
+        "gpu_speedup_vs_verl": 1.8399,
+        "gpu_speedup_vs_areal": 1.6292,
+        "unique_token_ratio": 0.4929,
+        "token_savings_pct": 50.71,
+        "rank_balance": 0.8961,
+        "median_cpu_ms": 3.76
+      },
+      {
+        "method": "Zero-Shot Gemini Pro (Best of 3, Train-Selected)",
+        "gpu_speedup_vs_verl": 2.0807,
+        "gpu_speedup_vs_areal": 1.8425,
+        "unique_token_ratio": 0.4946,
+        "token_savings_pct": 50.54,
+        "rank_balance": 0.9876,
+        "median_cpu_ms": 6.03
+      },
+      {
+        "method": "PrefixPack-RSI Round-1 (80-Call Gen-1 Harvest, #65)",
+        "gpu_speedup_vs_verl": 2.0795,
+        "gpu_speedup_vs_areal": 1.8414,
+        "unique_token_ratio": 0.4939,
+        "token_savings_pct": 50.61,
+        "rank_balance": 0.9869,
+        "median_cpu_ms": 5.65
+      },
+      {
+        "method": "PrefixPack-RSI Stage-2 (Multi-Gen Diff Champion, bff870e3)",
+        "gpu_speedup_vs_verl": 2.085,
+        "gpu_speedup_vs_areal": 1.8462,
+        "unique_token_ratio": 0.4938,
+        "token_savings_pct": 50.62,
+        "rank_balance": 0.9892,
+        "median_cpu_ms": 6.47
+      }
+    ]
+  },
+  "track_c_audit_scorecard": [
+    {
+      "framework": "vLLM V1 (BlockPool)",
+      "pinned_sha": "0ee12948",
+      "role": "Serving KV Block Pool (B=16, FCFS)",
+      "fuzz_or_test_result": "8,000 randomized fuzz steps passed (0 invariant failures)",
+      "upstream_status": "Honest negative (clean FreeKVCacheBlockQueue & BlockPool)",
+      "url": "https://github.com/vllm-project/vllm"
+    },
+    {
+      "framework": "SGLang (RadixCache)",
+      "pinned_sha": "c17042d2",
+      "role": "Serving Prefix RadixCache (P in {1,16}; FCFS/LPM/DFS-Weight)",
+      "fuzz_or_test_result": "12,000 randomized fuzz steps across 6 configs passed (0 failures)",
+      "upstream_status": "Honest negative (RadixCache lock_ref/eviction invariants clean)",
+      "url": "https://github.com/sglang-project/sglang"
+    },
+    {
+      "framework": "verl (seqlen_balancing / math_reward)",
+      "pinned_sha": "f4fb2b63",
+      "role": "RL Training Length Balancer & Verifier",
+      "fuzz_or_test_result": "Confirmed & fixed 6 bugs across seqlen_balancing + math_reward",
+      "upstream_status": "Open PRs #8885 & #8886 submitted upstream",
+      "url": "https://github.com/verl-project/verl/pull/8885"
+    },
+    {
+      "framework": "AReaL (_greedy_build_tries / tree_attn)",
+      "pinned_sha": "d0e216f",
+      "role": "RL Tree-Attention Reference Baseline",
+      "fuzz_or_test_result": "24 held-out workloads (0.7826 unique token ratio, 49.65 ms CPU)",
+      "upstream_status": "Open RFC Issue #2014 + drop-in module ready",
+      "url": "https://github.com/areal-project/AReaL/issues/2014"
+    },
+    {
+      "framework": "OpenEvolve (evolution loop)",
+      "pinned_sha": "0d4a5807",
+      "role": "RSI Evolution Engine powering PrefixPack-RSI",
+      "fuzz_or_test_result": "1,175 unit tests (#625) + 1,168 unit tests (#626) passed",
+      "upstream_status": "Open PR #625 & #626 submitted upstream",
+      "url": "https://github.com/algorithmicsuperintelligence/openevolve/pull/625"
+    }
+  ]
+}

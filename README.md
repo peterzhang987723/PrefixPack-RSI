@@ -51,6 +51,40 @@ Ready-to-submit upstream patch notes for `areal-project/AReaL` live in [`areal_p
 
 ---
 
+## 5-Framework Zero-GPU Audit & Cross-Framework Benchmark
+
+Using pure-CPU property-based fuzzing, standalone AST analysis, and exact token-level replay across `24` locked multi-turn & GRPO workloads (`seed=999001`, `3,185,513` prompt tokens, `1,243,638` unique prefix-trie tokens), we audited **5 major RL & LLM serving codebases** without requiring a GPU cluster.
+
+![5-Framework Zero-GPU Cross-Framework Benchmark](docs/figures/fig4_4framework_prefix_bench.svg)
+
+### Upstream Contributions & Honest Fuzzing Scorecard
+
+| Framework | Pinned Upstream SHA | Zero-GPU Verification Result | Live Upstream Link |
+| :--- | :---: | :--- | :--- |
+| **vLLM V1 (`BlockPool`)** | `0ee12948` | `8,000` randomized fuzz steps (`0` invariant failures) | Honest negative (clean `FreeKVCacheBlockQueue` & `BlockPool`) |
+| **SGLang (`RadixCache`)** | `c17042d2` | `12,000` randomized fuzz steps × 6 configs (`0` failures) | Honest negative (`lock_ref` / LRU / LFU / SLRU clean) |
+| **verl (`seqlen_balancing`)** | `f4fb2b63` | Fixed non-contiguous UIDs, zero-mask `IndexError`, `divmod` chunking (+3 tests) | [verl PR #8885](https://github.com/verl-project/verl/pull/8885) |
+| **verl (`math_reward`)** | `f4fb2b63` | Fixed `\fbox`, mixed `\boxed` spacing, multi-`\text{` unit crashes (`4 passed`) | [verl PR #8886](https://github.com/verl-project/verl/pull/8886) |
+| **OpenEvolve** | `0d4a5807` | Boolean/non-finite metric integrity guards (`1,175` unit tests passing) | [openevolve PR #625](https://github.com/algorithmicsuperintelligence/openevolve/pull/625) |
+| **OpenEvolve** | `0d4a5807` | `max_code_length` starvation diagnostics & inner-fence parsing (`1,168` tests passing) | [openevolve PR #626](https://github.com/algorithmicsuperintelligence/openevolve/pull/626) |
+| **AReaL (`tree_attn`)** | `d0e216f` | Drop-in PrefixPack-RSI RFC & parity suite (`1.8462x` vs AReaL, `2.0850x` vs verl) | [AReaL Issue #2014](https://github.com/areal-project/AReaL/issues/2014) |
+
+### Track A: Serving KV Prefix Hit Rate under Memory Pressure (`24` Workloads, Bit-Exact Upstream Parity)
+
+> Parity verified bit-exact against pinned upstream `sglang.RadixCache` (`12` runs) and `vllm.v1.core.block_pool.BlockPool` (`6` bounded-KV runs). Exact prefix-trie ceiling: `60.96%`.
+
+| Policy | KV = 25% | KV = 50% | KV = 75% | KV = 100% | Redundant Tokens @ 25% |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `vLLM V1 BlockPool (B=16, FCFS)` | `52.19%` | `59.52%` | `60.05%` | `60.12%` | `1,522,969` |
+| `SGLang RadixCache (P=16, FCFS)` | `50.98%` | `59.33%` | `59.98%` | `60.12%` | `1,561,577` |
+| `SGLang RadixCache (P=1, FCFS)` | `51.51%` | `60.15%` | `60.81%` | `60.96%` | `1,544,549` |
+| `SGLang RadixCache (P=1, LPM)` | **`60.96%`** | **`60.96%`** | **`60.96%`** | **`60.96%`** | **`1,243,638`** |
+| `SGLang RadixCache (P=1, DFS-Weight)` | **`60.96%`** | **`60.96%`** | **`60.96%`** | **`60.96%`** | **`1,243,638`** |
+
+Full report: [`results/CROSS_FRAMEWORK_BENCHMARK_REPORT.md`](results/CROSS_FRAMEWORK_BENCHMARK_REPORT.md) and [`docs/ARTICLE_5FRAMEWORK_AUDIT_ZH.md`](docs/ARTICLE_5FRAMEWORK_AUDIT_ZH.md).
+
+---
+
 ## Repository Structure
 
 - [`benchmark.py`](benchmark.py) — Exact lexicographical LCP compressed-trie verifier (`exact_trie_token_count`), physics-grounded Transformer tree cost model $C_{\text{tree}}(U_t) = U_t + 0.6 U_t^2/M + 0.08 M$, 10 train + 24 held-out workloads.
@@ -60,22 +94,26 @@ Ready-to-submit upstream patch notes for `areal-project/AReaL` live in [`areal_p
 - [`reconstruct_stage2_artifacts.py`](reconstruct_stage2_artifacts.py) — Exact diff lineage reconstructor (`#65 -> e3edde79 -> bff870e3`).
 - [`final_benchmark_audit.py`](final_benchmark_audit.py) — Reproducible 1-warmup + 3-repeat median audit + OOD + 28-case stress suite.
 - [`areal_pr_module/`](areal_pr_module/) — Standalone stdlib PR module + pytest suite + AReaL PR draft.
-- [`docs/`](docs/) — English arXiv draft ([`PAPER_PREFIXPACK_RSI_EN.md`](docs/PAPER_PREFIXPACK_RSI_EN.md)), Chinese technical blog ([`BLOG_PREFIXPACK_RSI_ZH.md`](docs/BLOG_PREFIXPACK_RSI_ZH.md)), social launch pack ([`SOCIAL_LAUNCH_PACK.md`](docs/SOCIAL_LAUNCH_PACK.md)), and SVG figure generator ([`generate_figures.py`](docs/generate_figures.py)).
+- [`cross_framework_bench/`](cross_framework_bench/) — Zero-GPU 5-framework serving & RL prefix benchmark + upstream parity suite (`vLLM V1`, `SGLang`, `verl`, `AReaL`, `PrefixPack-RSI`).
+- [`docs/`](docs/) — English arXiv draft ([`PAPER_PREFIXPACK_RSI_EN.md`](docs/PAPER_PREFIXPACK_RSI_EN.md)), Chinese technical blog ([`BLOG_PREFIXPACK_RSI_ZH.md`](docs/BLOG_PREFIXPACK_RSI_ZH.md)), 5-framework audit deep dive ([`ARTICLE_5FRAMEWORK_AUDIT_ZH.md`](docs/ARTICLE_5FRAMEWORK_AUDIT_ZH.md)), social launch packs, and SVG figure generators.
 
 ---
 
 ## Reproducing All Results & Verification
 
 ```bash
-# Run full benchmark contract, single-rank AReaL parity, edge/fuzz stress, and leaderboard assertions
+# Run full benchmark contract, single-rank AReaL parity, cross-framework tests, and edge/fuzz stress
 pytest -s \
-  test_benchmark.py areal_pr_module/test_prefix_pack_scheduler.py
+  test_benchmark.py areal_pr_module/test_prefix_pack_scheduler.py cross_framework_bench/test_cross_framework_bench.py
 
 # Re-run full 34-workload + 28-stress apples-to-apples comparison
 python3 final_benchmark_audit.py
 
+# Re-run 5-framework Track A + Track B benchmark (optionally pass --sglang-repo and --vllm-repo for upstream parity)
+python3 cross_framework_bench/run_4framework_bench.py
+
 # Regenerate SVG figures directly from verified JSON/CSV outputs
-python3 docs/generate_figures.py
+python3 docs/generate_figures.py && python3 docs/generate_fig4_cross_framework.py
 ```
 
 ### Scope & Honest Limitations
