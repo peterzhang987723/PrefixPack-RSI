@@ -131,6 +131,14 @@ Even without cross-rank DP pre-scattering (`num_ranks = 1`, replacing only `_gre
 ### 5.5 Boundary, Edge-Case & Adversarial Fuzz Verification
 `bff870e3` passed **`34/34`** train+heldout workloads and **`28/28`** adversarial/boundary stress tests (`N=1`, identical sequences, fully disjoint sequences, exact capacity `len(s)==M`, single-rank `R=1`, many-rank `R=32`, single huge sequence + 150 tiny sequences, and 20 random fuzz batches) with zero contract violations.
 
+### 5.6 Real NVIDIA L4 Hardware Validation (`AReaL` Official Triton `tree_attention`)
+To eliminate surrogate-only evaluation risk, we evaluated our scheduler end-to-end against pinned `areal/models/tree_attn/triton_kernel.py` (`d0e216f7`) on a live **NVIDIA L4 GPU (`22.0 GB` VRAM, PyTorch `2.14.1+cu130`, Triton `3.8.0`)** executing Forward+Backward passes through a Qwen3/Llama3-8B `bfloat16` decoder block (`H=32, H_KV=8, D=128, hidden=4096, inter=12288`) across all `24` locked held-out RL workloads (`results/AREAL_L4_GPU_REPORT.md`):
+- **Numerical Equivalence (`bf16`, `128` sequences):** `max_abs_diff = 0.000977`, `mean_abs_diff = 0.000236` (`PASS`).
+- **Single-Rank Drop-In (`pad_to_maximum=True`) vs. Official AReaL:** **`1.3771×`** geometric mean CUDA Fwd+Bwd wall-clock speedup (up to `2.078×` on `heldout_async_0_r4`: `1554.292 ms -> 747.986 ms`).
+- **Single-Rank Dynamic 512-Token Buckets (`pad_to_maximum=False`) vs. Official AReaL:** **`1.4993×`** geometric mean speedup (**`24/24` held-out workloads won**; **`2.4518×`** faster than length-packed dense SDPA without prefix compression).
+- **Multi-Rank DP Makespan (`R in {4, 8, 16}`):** **`1.262×`** faster real-kernel step makespan (peak `1.9653×` on `heldout_async_0_r4`, `1.6352×` on `heldout_async_4_r16`, `1.5157×` on `heldout_tau2_multi_turn_branching_2_r16`).
+- **Hardware Bucketing Finding & Kernel Optimization:** Under `pad_to_maximum=True`, balanced splits on `heavy_tail_2/3/4` add padded tail work (`0.7928×–0.9862×`), whereas 512-token dynamic bucketing recovers **`1.26×–1.31×`** speedup across every heavy-tail batch. Additionally, replacing `triton_kernel.py:compute_packed_mask`'s scalar `torch.tensor(1)` loop with bit-exact vectorized `np.uint64 -> np.int64` DP speeds CPU bitmask precomputation by **`7.1×`**. Both findings—together with `openevolve#625` merged into `main`—have been reported upstream (`areal-project/AReaL#2014`).
+
 ---
 
 ## 6. Anatomy of the Evolved Algorithm (`#65 -> e3edde79 -> bff870e3`)
@@ -148,7 +156,7 @@ Inspecting `results/stage2_rsi/champion_lineage.json` reveals concrete algorithm
 
 ## 7. Limitations & Future Work
 
-- **Analytic Cost Model vs. Live GPU Execution:** While `exact_trie_token_count` and partition constraints are exact and formally verified (`62/62`), our `C_tree(U_t)` cost function is an analytical Transformer FLOP + launch-overhead proxy. Integrating `areal_pr_module/prefix_pack_scheduler.py` directly into `AReaL` / `verl` on an 8× or 16× H100/H800 cluster to measure end-to-end step wall-clock speedup with live Tree Attention kernels and NCCL synchronization is the immediate next hardware validation step.
+- **Single-GPU L4 vs. Multi-Node Cluster Execution:** Single-GPU CUDA Forward+Backward equivalence and wall-clock speedups against AReaL's official `triton_kernel.py` are now empirically verified across all `24/24` held-out workloads on `NVIDIA L4 (22.0 GB)`. Physical multi-node 8×/16× H100/H800 NCCL `all_reduce` end-to-end distributed runs remain future cluster-level validation.
 - **CPU Optimization Opportunity:** Round-1 `#67` runs in `1.19–1.79 ms` mean CPU latency (`1.8348×` vs. AReaL), whereas `bff870e3` takes `6.47 ms` median CPU time (`7.67×` faster than AReaL's `49.65 ms` and well below our `15 ms` latency threshold). Extracting a lightweight Cython/C++ or fast-path variant of `bff870e3` is straightforward for millisecond-critical online rollout pipelines.
 
 ---

@@ -1,0 +1,99 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\title{\textbf{PrefixPack-RSI: Evolving Joint Prefix-Tree Packing and Multi-Rank Schedulers for Distributed LLM Reinforcement Learning}}
+\author{
+  Shoufa Zhang \\
+  \texttt{peterzhang987723} \\
+  \url{https://github.com/peterzhang987723/PrefixPack-RSI}
+}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reinforcement Learning (RL) and post-training for reasoning agents generate tree-structured rollouts with heavy shared token prefixes across multi-turn branching, Group Relative Policy Optimization (GRPO)~\citep{shao2024deepseekmath}, and asynchronous rollouts. Production RL systems decouple prefix compression from distributed data-parallel (DP) scheduling: length-balanced schedulers such as \texttt{verl}'s Karmarkar--Karp~\citep{sheng2024hybridflow} inflate unique tokens (\texttt{0.9458} ratio), while arrival-order trie builders such as \texttt{AReaL}'s \texttt{\_greedy\_build\_tries}~\citep{areal2025} fragment prefixes (\texttt{0.7826} ratio) and suffer DP stragglers (\texttt{0.9071} balance). We introduce \textbf{PrefixPack-RSI}, a zero-external-API-cost recursive self-improvement pipeline bridging OpenEvolve~\citep{novikov2025openevolve} to heterogeneous multi-island evolution under strict held-out isolation. Across 24 locked held-out RL workloads, our evolved pure-Python scheduler (\texttt{bff870e3}) delivers \textbf{1.8462$\times$} analytical makespan speedup over pinned \texttt{AReaL}, \textbf{2.0850$\times$} over \texttt{verl}, \textbf{0.9892} rank balance (\textbf{2.0456$\times$} on unseen $R=16$), and \textbf{11.44$\times$} faster single-rank CPU packing (\texttt{-38.0\%} \texttt{tree\_token\_ratio}). Critically, end-to-end hardware validation against \texttt{AReaL}'s pinned Triton \texttt{tree\_attention} forward+backward kernel on an \textbf{NVIDIA L4 (22.0~GB)} GPU confirms \texttt{bfloat16} equivalence (\texttt{max\_abs\_diff = 0.000977}), achieving \textbf{1.3771$\times$} speedup with \texttt{pad\_to\_maximum=True}, \textbf{1.4993$\times$} across \textbf{24/24} workloads with dynamic 512-token buckets (\textbf{2.4518$\times$} vs.\ dense SDPA), and a bit-exact \textbf{7.1$\times$} CPU bitmask optimization. Our upstream system audit also yielded a merged PR in OpenEvolve (\texttt{\#625}) plus active PRs/RFCs in \texttt{verl} and \texttt{AReaL}.
+\end{abstract}
+
+\section{Introduction and Problem Formulation}
+In tree-attention RL training, $N$ sequences $\{s_0, \dots, s_{N-1}\}$ are partitioned into disjoint compressed tries $\{I_t\}_{t=1}^T$ assigned across $R$ DP GPU ranks $\{r_t\}$ subject to exact unique-node budget $U(I_t) \le M$. By sorting sequences lexicographically ($s_{\pi(1)} \le \dots \le s_{\pi(k)}$), exact compressed trie node count reduces to $O(1)$ range-minimum queries over adjacent longest common prefixes:
+\begin{equation}
+  U(I_t) = |s_{\pi(1)}| + \sum_{j=2}^{k}\left(|s_{\pi(j)}| - \operatorname{LCP}(s_{\pi(j-1)}, s_{\pi(j)})\right).
+\end{equation}
+We pair exact trie counting with a Transformer tree surrogate cost $C_{\text{tree}}(U_t) = U_t + 0.6 \frac{U_t^2}{M} + 0.08M$ and optimize worst-rank step makespan $T_{\text{GPU}} = \max_r \sum_{r_t=r} C_{\text{tree}}(U_t)$ strictly on 10 training workloads ($R \in \{4,8\}$) while locking all 24 held-out workloads ($M \le 4096$, including unseen $R=16$).
+
+\section{Two-Stage Diff Evolution and Algorithmic Breakthroughs}
+During Stage 1 (80 rewrite calls), we uncovered a silent \texttt{max\_code\_length=10000} truncation defect discarding 79/80 candidates; raising the threshold to \texttt{100000} and enabling multi-generation \texttt{SEARCH/REPLACE} diff evolution yielded champion \texttt{bff870e3} combining:
+\begin{itemize}
+  \item $O(1)$ disjoint-component pruning (\texttt{comp}, \texttt{max\_adj}) and monotonic contiguous DP bounds;
+  \item Analytical quadratic split thresholds ($U^2 > \frac{0.08}{0.3}M^2$) and zero-LCP merge profitability bounds ($u_i u_j < \frac{0.08}{1.2}M^2$);
+  \item High-$R$ multi-rank balancing via two-pointer 2-for-2 swaps, 3-rank 2-hop relay chains, Multifit binary-search restarts, and straggler tree splitting.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig1_leaderboard_pareto.png}
+  \caption{Held-out GPU step speedup vs.\ CPU scheduling latency across all competitors (24 held-out workloads).}
+  \label{fig:pp1}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig2_regime_and_ood_scaling.png}
+  \caption{Per-regime performance and out-of-distribution rank scaling from $R=4 \to 8 \to \text{unseen } R=16$.}
+  \label{fig:pp2}
+\end{figure}
+
+\section{Quantitative Results and Real NVIDIA L4 Hardware Validation}
+
+\begin{table}[h]
+\centering
+\caption{Main Leaderboard on 24 Held-Out Workloads (Surrogate Makespan \& Exact Trie Ratios).}
+\label{tab:ppmain}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & vs.\ \texttt{AReaL} & vs.\ \texttt{verl} & Unique Ratio & Rank Bal. & Median CPU \\
+\midrule
+\texttt{verl} Official (\texttt{karmarkar\_karp}) & 0.8855$\times$ & 1.0000$\times$ & 0.9458 & 0.9438 & 2.71 ms \\
+\texttt{AReaL} Official (\texttt{\_greedy\_build\_tries}) & 1.0000$\times$ & 1.1293$\times$ & 0.7826 & 0.9071 & 49.65 ms \\
+Human (\texttt{Subtree+BestFit+LPT}) & 1.6292$\times$ & 1.8399$\times$ & 0.4929 & 0.8961 & 3.76 ms \\
+Zero-Shot Gemini Pro (Best of 3) & 1.8425$\times$ & 2.0807$\times$ & 0.4946 & 0.9876 & 6.03 ms \\
+\textbf{PrefixPack-RSI Stage-2 (\texttt{bff870e3})} & \textbf{1.8462$\times$} & \textbf{2.0850$\times$} & \textbf{0.4938} & \textbf{0.9892} & 6.47 ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Real NVIDIA L4 Triton \texttt{tree\_attention} Benchmark (`24/24` Workloads)}
+Executing Forward+Backward passes through a Qwen3/Llama3-8B \texttt{bfloat16} decoder block ($H=32, H_{\text{KV}}=8, D=128$, hidden 4096, inter 12288) on \textbf{NVIDIA L4 (22.0~GB VRAM, PyTorch 2.14.1+cu130, Triton 3.8.0)} against \texttt{AReaL}'s pinned \texttt{triton\_kernel.py} (\texttt{d0e216f7}) confirms:
+\begin{itemize}
+  \item \textbf{Numerical Equivalence (`bf16`, 128 seqs):} \texttt{max\_abs\_diff = 0.000977}, \texttt{mean\_abs\_diff = 0.000236}.
+  \item \textbf{Real CUDA Fwd+Bwd Geomean Speedups:} \textbf{1.3771$\times$} with drop-in \texttt{pad\_to\_maximum=True} (peak 2.078$\times$); \textbf{1.4993$\times$} with dynamic 512-token buckets (\textbf{24/24 wins}, \textbf{2.4518$\times$} vs.\ dense SDPA); \textbf{1.262$\times$} real-kernel multi-rank DP makespan (peak 1.9653$\times$).
+  \item \textbf{Hardware Engineering Findings:} On \texttt{heavy\_tail\_2/3/4}, \texttt{pad\_to\_maximum=True} balanced splits incur full-width padding penalties (0.7928$\times$--0.9862$\times$), which dynamic 512-token bucketing eliminates (1.26$\times$--1.31$\times$). Vectorizing \texttt{compute\_packed\_mask} via \texttt{np.uint64} yields bit-exact outputs \textbf{7.1$\times$ faster} on CPU.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig4_4framework_prefix_bench.png}
+  \caption{Cross-framework prefix KV reuse & RL tree-packing comparison across vLLM V1~\citep{kwon2023efficient}, SGLang~\citep{zheng2024sglang}, verl, AReaL, and PrefixPack-RSI.}
+  \label{fig:pp4}
+\end{figure}
+
+\section{Conclusion and Upstream Impact}
+Beyond scheduler synthesis, auditing all five serving/RL systems produced merged \texttt{openevolve\#625} and validated fixes across \texttt{verl\#8885}, \texttt{verl\#8886}, \texttt{openevolve\#626}, and \texttt{AReaL\#2014}. All code, \texttt{34+28} tests, and L4 Triton benchmarks are open-source at \url{https://github.com/peterzhang987723/PrefixPack-RSI}; multi-node physical 8$\times$/16$\times$ GPU NCCL cluster profiling remains future work.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
