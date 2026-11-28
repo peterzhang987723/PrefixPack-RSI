@@ -44,7 +44,16 @@ Measured via [`FINAL_BENCHMARK_REPORT.md`](../results/FINAL_BENCHMARK_REPORT.md)
 - **Median CPU Time**: **`6.47 ms`** (vs `49.65 ms` for `AReaL`, `7.67×` faster)
 - **Contract & Stress Verification**: `34/34` workloads + `28/28` edge/fuzz tests passed (`0` token-budget violations).
 
-*(Honest scope note: Unique trie node counts `U_t <= max_tokens_per_tree`, exact partition invariants, and `tree_token_ratio` are measured directly on exact compressed tries; step GPU makespan improvements above are computed with an analytical Transformer FLOP + launch model $C_{\text{tree}}(U_t) = U_t + 0.6 U_t^2/M + 0.08M$ and have not yet been profiled end-to-end on live multi-GPU NCCL + Triton Tree Attention hardware. We welcome maintainer guidance or CI GPU microbenchmark results before merging.)*
+#### C. Real NVIDIA L4 GPU Validation (`AReaL` Official `triton_kernel.py @ d0e216f7`, `24/24` Held-Out Workloads)
+Measured on **`NVIDIA L4` (`22.0 GB` VRAM, PyTorch `2.14.1+cu130`, Triton `3.8.0`)** with a Qwen3/Llama3-8B `bf16` decoder block (Forward + Backward) in [`AREAL_L4_GPU_REPORT.md`](../results/AREAL_L4_GPU_REPORT.md):
+- **Numerical Equivalence (`bf16`, 128 sequences)**: `max_abs_diff = 0.000977`, `mean_abs_diff = 0.000236` (`PASS`).
+- **Single-Rank (`pad_to_maximum=True`) vs Official `_greedy_build_tries`**: **`1.3771×`** geometric mean CUDA Fwd+Bwd speedup (up to `2.078×` on `heldout_async_0_r4`).
+- **Single-Rank (`Dynamic 512-Aligned`, `pad_to_maximum=False`) vs Official AReaL**: **`1.4993×`** geometric mean CUDA Fwd+Bwd speedup (**`24/24` workloads won**; **`2.4518×`** vs no-prefix dense SDPA).
+- **Multi-Rank DP Makespan (`R in {4, 8, 16}`)**: **`1.262×`** faster real-kernel step makespan (peak `1.9653×`).
+- **Hardware Insight (`heavy_tail`)**: Under `pad_to_maximum=True`, balanced splits on `heavy_tail_2/3/4` occasionally add a full-width padded tree (`0.7928×–0.9862×`), whereas 512-aligned dynamic bucketing eliminates padding waste (`1.26×–1.31×` across every heavy-tail batch).
+- **Bonus Upstream Win**: Bit-exact vectorized `uint64 -> int64` `compute_packed_mask` precomputation runs **`7.1×` faster** than upstream scalar tensor loops.
+
+*(Verified on single-GPU NVIDIA L4 running real `triton_kernel.py` Fwd+Bwd across all 24 held-out workloads; multi-node NCCL distributed `all_reduce` end-to-end profiling across physical 8×/16× GPUs remains future cluster validation.)*
 
 ---
 

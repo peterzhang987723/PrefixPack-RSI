@@ -26,6 +26,15 @@ Evaluated in a single-process **1-warmup + 3-repeat median CPU** audit with **10
 **Out-of-Distribution Scaling (`R in {4, 8}` Train → Unseen `R=16` Held-Out)**:
 - At unseen `R=16` (9 workloads), `Subtree+BestFit+LPT` drops to **`0.8178`** rank balance while `bff870e3` maintains **`0.9756`** balance and scales to **`2.0456×`** speedup vs `AReaL` (beating Zero-Shot Pro `2.0394×` and Round-1 `#65` `2.0350×`).
 
+### Real NVIDIA L4 GPU Validation (`AReaL` Official Triton `tree_attention` @ `d0e216f7`)
+Verified end-to-end on real **`NVIDIA L4` (`22.0 GB` VRAM, PyTorch `2.14.1+cu130`, Triton `3.8.0`)** across all `24` held-out RL workloads (`Qwen3/Llama3-8B` `bf16` decoder Forward+Backward, full report in [`results/AREAL_L4_GPU_REPORT.md`](results/AREAL_L4_GPU_REPORT.md)):
+- **Numerical Equivalence (`bf16`, 128 sequences)**: `max_abs_diff = 0.000977`, `mean_abs_diff = 0.000236` (`PASS`).
+- **Single-Rank (`pad_to_maximum=True`) vs Official AReaL**: **`1.3771×`** faster real CUDA Fwd+Bwd wall-clock (up to `2.078×` on `heldout_async_0_r4`).
+- **Single-Rank (Dynamic 512-Aligned) vs Official AReaL**: **`1.4993×`** faster real CUDA Fwd+Bwd (**`24/24` workloads won**).
+- **Multi-Rank DP Makespan (`R in {4, 8, 16}`) vs Official AReaL**: **`1.262×`** faster real-kernel step makespan (peak `1.9653×`).
+- **Dynamic PrefixPack Triton vs No-Prefix Dense SDPA**: **`2.4518×`** faster CUDA wall-clock.
+- **Bonus Upstream Kernel Optimization**: Bit-exact vectorized `uint64 -> int64` bitmask precomputation is **`7.1×` faster** than upstream scalar loops in `triton_kernel.py:compute_packed_mask`.
+
 ![Leaderboard & Pareto](docs/figures/fig1_leaderboard_pareto.svg)
 ![Regime & OOD Scaling](docs/figures/fig2_regime_and_ood_scaling.svg)
 ![Max Code Length Cliff & Evolution Trajectory](docs/figures/fig3_max_length_cliff_and_evolution.svg)
@@ -117,4 +126,4 @@ python3 docs/generate_figures.py && python3 docs/generate_fig4_cross_framework.p
 ```
 
 ### Scope & Honest Limitations
-Exact prefix-trie unique token counts (`U_t <= M`), exact partition coverage, and `tree_token_ratio` reductions are verified without approximation (`62/62` workloads/stress tests passing). Step GPU makespan speedup (`1.8462×` vs AReaL / `2.0850×` vs verl) uses an analytical Transformer FLOP + microbatch launch proxy; live end-to-end 8×/16× GPU NCCL + Triton Tree Attention hardware profiling is the immediate next validation milestone.
+Exact prefix-trie unique token counts (`U_t <= M`), exact partition coverage, and `tree_token_ratio` reductions are verified without approximation (`62/62` workloads/stress tests passing). Forward+backward CUDA execution speedups (`1.3771×` padded, `1.4993×` dynamic 512-aligned across `24/24` held-out workloads, `1.262×` multi-rank DP makespan, and `2.4518×` vs no-prefix dense SDPA; `bf16` numerical equivalence `max_abs_diff = 0.000977`) are verified directly on real **NVIDIA L4 (`22.0 GB`)** hardware against AReaL's pinned `triton_kernel.py` (`@ d0e216f7`). Multi-node physical 8×/16× GPU NCCL `all_reduce` end-to-end training runs remain future cluster validation.
